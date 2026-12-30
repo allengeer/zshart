@@ -34,6 +34,10 @@ def child(command, payload=None, timeout=3):
     except subprocess.TimeoutExpired:
         raise Unavailable("timed out") from None
     except subprocess.CalledProcessError as exc:
+        if command[0] == str(APPLE) and exc.returncode < 0:
+            raise Unavailable(
+                "helper terminated by macOS. Check crash reports."
+            ) from None
         if exc.returncode == 42:
             raise Unavailable("reported model mismatch") from None
         raise Unavailable("runtime or model unavailable") from None
@@ -219,7 +223,9 @@ def probe(name, cfg):
         if platform.machine() != "arm64" or platform.system() != "Darwin":
             raise Unavailable("unsupported platform")
         if not APPLE.is_file():
-            raise Unavailable("Apple helper missing")
+            raise Unavailable("helper missing. Reinstall the Zshart cask.")
+        if not os.access(APPLE, os.X_OK):
+            raise Unavailable("helper is not executable")
         if child([str(APPLE), "probe"]) != "ready":
             raise Unavailable("Apple Intelligence unavailable")
         return cfg, []
