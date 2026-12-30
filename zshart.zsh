@@ -222,9 +222,24 @@ zshart-ask() {
 }
 
 # Leave normal utility syntax, pipelines and custom definitions alone.
-if (( ! $+functions[what] && ! $+aliases[what] )); then
+# Refresh our own wrapper when sourcing over a previous installation.
+if (( ! $+aliases[what] )) && { (( ! $+functions[what] )) ||
+    [[ ${functions_source[what]-} == */zshart.zsh && ${functions[what]} == *'command_not_found_handler what '* ]]; }; then
   function what {
     _za_sync
+    if [[ $# == 3 && ${(L)1} == time && ( ${(L)2} == is || ${(L)2} == id ) &&
+          ${(L)3} == it && -t 0 && -t 1 && -t 2 ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      local operand
+      for operand in "$@"; do
+        if [[ -e $operand || -L $operand ]]; then
+          command what "$@"
+          return $?
+        fi
+      done
+      command_not_found_handler what "$@"
+      return $?
+    fi
     if [[ $# -ge 2 && ( $1 == is || $1 == are ) && -t 0 && -t 1 && -t 2 ]] &&
         (( ! _za_disabled && ! _za_persistent )); then
       command_not_found_handler what "$@"
