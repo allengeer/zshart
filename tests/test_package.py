@@ -138,6 +138,17 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(rc.read_bytes().count(b"# >>> zshart >>>"), 1)
         invoke(hook)
         self.assertEqual(rc.read_bytes().count(b"# >>> zshart >>>"), 1)
+        diagnosis = subprocess.run(
+            [str(cli), "doctor"],
+            env=dict(env, ZSHART_OLLAMA_PORT="1"),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertIn("Startup: managed", diagnosis.stdout, diagnosis.stderr)
+        self.assertIn("gpupipeline", diagnosis.stdout)
+        self.assertIn("apple", diagnosis.stdout)
+        self.assertIn("ollama", diagnosis.stdout)
         launched = subprocess.run(
             ["/bin/zsh", "-ic", "whence -w zshart-config"],
             env=env,
@@ -146,8 +157,10 @@ class PackageTests(unittest.TestCase):
             timeout=5,
         )
         self.assertIn("zshart-config: function", launched.stdout, launched.stderr)
+        with rc.open("ab") as f:
+            f.write(b"export FEATURE=1\n")
         invoke(["uninit"], "y")
-        self.assertEqual(rc.read_bytes(), original)
+        self.assertEqual(rc.read_bytes(), original + b"export FEATURE=1\n")
         rc.unlink()
         subprocess.run(
             [str(cli), *hook],

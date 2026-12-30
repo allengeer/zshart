@@ -26,7 +26,7 @@ Open a new Terminal window and run `zshart-config status`. The first unresolved 
 
 If setup was skipped, run `zshart init` from your interactive terminal. This also supports an exported custom `ZDOTDIR`. Repeating setup leaves an existing managed block alone. For a symlinked or custom startup file, add the source line yourself after reviewing the script.
 
-To remove automatic activation, run `zshart uninit` before uninstalling. It only removes an unchanged managed block at the end of the file. If you have added lines after it, remove the marked block manually. The guard skips a missing extension after uninstall.
+To remove automatic activation, run `zshart uninit` before uninstalling. It removes only an exact, unchanged managed block and preserves later lines. Edited or duplicate blocks require manual review. The guard skips a missing extension after uninstall.
 
 ### Try the checkout before upgrading
 
@@ -57,7 +57,7 @@ HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask allengeer/brews/zshart
 
 ### Provider selection and first use
 
-Auto mode tries GPUPipeline with V3, then on-device Apple Intelligence, then Ollama. Status checks readiness without sending commands. Normal recovery submits filtered context to one provider only. A failed request is never replayed. Trust your local services before enabling the extension.
+Auto mode tries GPUPipeline with V3, then on-device Apple Intelligence, then Ollama. Status checks readiness without sending commands. An empty response can trigger an offer to retry once with another local provider. The prompt names the destination. Only an explicit yes resends the request and filtered history. The retry does not change preferences. Timeouts and mismatched model responses are never replayed. Trust your local services before enabling the extension.
 
 On the first unresolved command, choose a model if several local Ollama models qualify. If discovery fails, supply a missing socket, alias or port when offered, disable for this shell, disable until enabled, or cancel. Cancelling returns 127 and discards pending changes. An explicit provider stays pinned.
 
@@ -114,7 +114,7 @@ source ./zshart.zsh
 lss -la
 ```
 
-Exit that shell to unload the extension. Stop the private service with Ctrl-C. The startup file, other shells and shared GPUPipeline catalog remain unchanged. Sourcing replaces an existing command-not-found handler for this shell. The exact requests `show files` and `list files` use a local, policy-checked `ls` without sending history or calling a model. Type multiword prompts normally, for example `what is my current directory`. Quote filenames with spaces. Zshart passes the words as a single request and keeps the original arguments for safety checks. The builtin `where` keeps normal lookups such as `where python3`, with two exceptions for interactive questions beginning with `where is` or `where are`. Interactive questions starting with `what is` or `what are` and searches like `find files with the word gpg in them in current dir` also reach the model. Ordinary `find . -name …` stays native. Existing custom definitions and literal search roots take precedence. Use `command find` to force native behavior. Use `builtin where is logs` for a literal command lookup. For other prompts starting with a known command, use `zshart-ask`, for example `zshart-ask show me hidden files`. Zsh parses expansions, pipelines and redirections before recovery. Never type untrusted prose containing shell syntax at a prompt.
+Exit that shell to unload the extension. Stop the private service with Ctrl-C. The startup file, other shells and shared GPUPipeline catalog remain unchanged. Sourcing replaces an existing command-not-found handler for this shell. The exact requests `show files` and `list files` use a local, policy-checked `ls` without sending history or calling a model. Type multiword prompts normally, for example `what is my current directory`. Quote filenames with spaces. Zshart passes the words as a single request and keeps the original arguments for safety checks. The builtin `where` keeps normal lookups such as `where python3`, with two exceptions for interactive questions beginning with `where is` or `where are`. Interactive questions starting with `what is` or `what are` and searches like `find files with the word gpg in them in current dir` also reach the model. The exact pattern `find files with word home` searches regular files directly in the current directory for the whole word after one-time approval. This search does not require a model. Ordinary `find . -name …` stays native. Existing custom definitions and literal search roots take precedence. Use `command find` to force native behavior. Use `builtin where is logs` for a literal command lookup. For other prompts starting with a known command, use `zshart-ask`, for example `zshart-ask show me hidden files`. Zsh parses expansions, pipelines and redirections before recovery. Never type untrusted prose containing shell syntax at a prompt.
 
 The GPUPipeline worker uses the installation at `~/Library/Application Support/GPU Pipeline/venv/bin/python`. Set `GPU_PYTHON` to a Python interpreter with gpu_pipeline installed for another location. Set `ZSHART_SOCKET` to use a different local socket serving the v3 alias. A 20-second inference timeout, missing terminal or rejected output leaves the suggestion unexecuted. The local catalog uses an isolated offline Hugging Face cache to prevent MLX from advertising unrelated cached models before the requested model.
 
@@ -124,6 +124,30 @@ The GPUPipeline worker uses the installation at `~/Library/Application Support/G
 - For mv, rm, chmod, chgrp and sudo, only y authorizes one execution. A blank reply cancels. Other eligible commands also offer s for the session or a for future sessions. Unknown programs and complex shell syntax are declined by default. Use `zshart-config suggestions on` to display them for manual review or `zshart-config suggestions off` to hide them. Both persist. The environment variable `ZSHART_SUGGESTIONS=on` or `off` overrides the saved preference. With suggestions off, supported location and current-directory word searches use fixed commands with one-time approval. With suggestions on, these searches are shown for manual review. Ordinary low-risk execution and mandatory approvals remain unchanged. No eval is used. Inspect the whole command before approving. Grants identify the executable, arguments and current directory, not the underlying file contents.
 - `zshart-grants list` prints session and permanent grant hashes. Use `zshart-grants revoke HASH` to remove a grant. Session grants live in the parent shell. Persistent hashes are stored in a mode-600 file at `~/.config/zshart/grants.json`. A changed file or symlink may later be reached through the same path.
 - Set `ZSHART_HISTORY_DEPTH=0` before sourcing to disable history context. Default 5, maximum 50. Only recent commands from this session are considered. Heuristics exclude suspected secrets but can miss them. Do not enter secrets. The request, history and model output can be visible to local processes and service diagnostics. Personal history is never used in training.
+
+### Override assignment privacy for a named variable
+
+Assignments are private by default. At the privacy prompt choose once, session, hour, day or permanent, or press Enter to cancel. To grant access in advance, use the name only, without the value.
+
+```zsh
+zshart-config privacy CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS once
+put export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 in .zshrc
+zshart-config privacy list
+zshart-config privacy CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS revoke
+```
+
+Choose `once` for the next matching request across shells, `session` for this shell, `hour` for 60 minutes, `day` for 24 hours, or `permanent` until revoked. A one-time grant is consumed even if you decline execution. Setting a new scope replaces the saved scope. Revoke clears the saved rule and the current shell's session rule. Other shells' session rules expire when they exit.
+
+The exact `put export NAME=value in .zshrc` form is handled locally. Existing startup files must be private (mode 0600). Zshart never changes permissions for you. It asks before appending a quoted literal to the current user's Zsh startup file, rejects duplicate definitions and never sources the file. Other matching requests can send the assignment **including its value** to the selected local provider. Only one assignment is eligible per request. Command execution still requires separate approval. Zsh itself may record typed values in history. Avoid entering secrets.
+
+### Diagnostics and revocation
+
+Run `zshart doctor` from the installed client, or `zshart-config doctor` after sourcing the extension. It checks the installation, startup block, configuration, grants and local provider availability without sending a prompt. A GPUPipeline alias match cannot prove which weights were loaded. Zshart rejects conflicting reported identities. See [GPUPipeline issue 23](https://github.com/allengeer/gpupipeline/issues/23).
+
+- `zshart-config privacy revoke-all` clears assignment consent without affecting execution grants.
+- `zshart-grants revoke-all` clears execution grants without affecting assignment consent.
+
+Other shells running this version clear the corresponding session permissions at their next synchronization. Restart older shells after upgrading. Saved privacy rules migrate into a private `~/.config/zshart/privacy.json` so older clients can continue reading `config.json`.
 
 ## Rebuild on Apple Silicon
 

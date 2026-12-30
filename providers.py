@@ -33,7 +33,11 @@ def child(command, payload=None, timeout=3):
         ).stdout.strip()
     except subprocess.TimeoutExpired:
         raise Unavailable("timed out") from None
-    except (OSError, subprocess.CalledProcessError):
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 42:
+            raise Unavailable("reported model mismatch") from None
+        raise Unavailable("runtime or model unavailable") from None
+    except OSError:
         raise Unavailable("runtime or model unavailable") from None
 
 
@@ -44,6 +48,23 @@ def trusted_socket(path):
         and st.st_uid == os.getuid()
         and not st.st_mode & 0o077
     )
+
+
+class ModelMismatch(Unavailable):
+    pass
+
+
+def verify_identity(metadata, model, location):
+    allowed = {model, str(location), str(location.resolve())}
+    for field in (
+        "model",
+        "resolved_model",
+        "loaded_model",
+        "runtime_model",
+        "model_path",
+    ):
+        if metadata.get(field) and metadata[field] not in allowed:
+            raise ModelMismatch("reported model mismatch")
 
 
 async def gpu_worker(payload):
@@ -64,10 +85,12 @@ async def gpu_worker(payload):
             or not location.exists()
         ):
             break
+        verify_identity(item, model, location)
         if "messages" not in payload:
             return "ready"
         job = await client.submit(model, dict(messages=payload["messages"]))
         result = await job.result()
+        verify_identity(result, model, location)
         if result.get("error") or not isinstance(result.get("output"), str):
             break
         return result["output"]
@@ -154,6 +177,8 @@ def ollama_worker(payload):
     result = api(
         port, "chat", dict(model=wanted, messages=payload["messages"], stream=False)
     )
+    if result.get("model") and result["model"] != wanted:
+        raise ModelMismatch("reported model mismatch")
     if result.get("error") or result.get("done") is not True:
         raise Unavailable("incomplete response")
     return result["message"]["content"]
@@ -234,11 +259,14 @@ def infer(cfg, messages):
 
 if __name__ == "__main__":
     request = json.load(sys.stdin)
-    answer = (
-        asyncio.run(gpu_worker(request))
-        if sys.argv[1] == "gpu"
-        else ollama_worker(request)
-    )
+    try:
+        answer = (
+            asyncio.run(gpu_worker(request))
+            if sys.argv[1] == "gpu"
+            else ollama_worker(request)
+        )
+    except ModelMismatch:
+        sys.exit(42)
     if not isinstance(answer, str):
         sys.exit(1)
     print(answer)

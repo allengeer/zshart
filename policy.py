@@ -141,8 +141,8 @@ def grants():
     return set(data)
 
 
-def update_grant(key, *, revoke=False):
-    if not re.fullmatch("[a-f0-9]{64}", key):
+def update_grant(key, *, revoke=False, clear=False):
+    if not clear and not re.fullmatch("[a-f0-9]{64}", key):
         raise ValueError("invalid grant key")
     p = store()
     p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -163,7 +163,12 @@ def update_grant(key, *, revoke=False):
             raise PermissionError("unsafe grant lock")
         fcntl.flock(fd, fcntl.LOCK_EX)
         keys = grants()
-        if revoke:
+        if clear:
+            import settings
+
+            settings.invalidate("grants")
+            keys.clear()
+        elif revoke:
             keys.discard(key)
         else:
             keys.add(key)

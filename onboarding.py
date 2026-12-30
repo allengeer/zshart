@@ -74,10 +74,11 @@ def setup(path, remove=False, brew=False):
     if not remove and b"zshart.zsh" in content:
         raise ValueError("existing custom Zshart startup line; review it manually")
     if remove:
-        if not content.endswith(managed):
-            raise ValueError(
-                "startup block has later edits; remove only the marked lines manually"
-            )
+        if (
+            content.index(managed)
+            and content[content.index(managed) - 1 : content.index(managed)] != b"\n"
+        ):
+            raise ValueError("startup block must begin on a new line")
         question = f"Remove the Zshart startup block from {path}?"
     else:
         question = (
@@ -97,7 +98,10 @@ def setup(path, remove=False, brew=False):
         if stream.read() != content:
             raise ValueError("startup file changed during setup")
         if remove:
-            stream.truncate(len(content) - len(managed))
+            offset = content.index(managed)
+            stream.seek(offset)
+            stream.write(content[offset + len(managed) :])
+            stream.truncate()
         else:
             stream.seek(0, os.SEEK_END)
             stream.write(

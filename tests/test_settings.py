@@ -52,3 +52,29 @@ class Preferences(unittest.TestCase):
         settings.path().symlink_to("missing")
         with self.assertRaises(OSError):
             settings.update(disabled=True)
+
+    def test_timed_and_once(self):
+        for scope, seconds in (("hour", 3600), ("day", 86400)):
+            with patch("settings.time.time", return_value=1000):
+                settings.privacy("FLAG", scope)
+            with patch("settings.time.time", return_value=1000 + seconds - 1):
+                self.assertTrue(settings.privacy("FLAG", "consume"))
+            with patch("settings.time.time", return_value=1000 + seconds):
+                self.assertFalse(settings.privacy("FLAG", "consume"))
+        settings.privacy("FLAG", "once")
+        with ThreadPoolExecutor(2) as pool:
+            results = list(
+                pool.map(lambda _: settings.privacy("FLAG", "consume"), range(2))
+            )
+        self.assertEqual(sum(results), 1)
+
+    def test_migration(self):
+        import json
+
+        settings.update(provider="apple")
+        settings.path().write_text('{"provider":"apple","privacy":{"FOO":"permanent"}}')
+        self.assertEqual(settings.load()["privacy"], {"FOO": "permanent"})
+        self.assertEqual(json.loads(settings.path().read_text()), {"provider": "apple"})
+        settings.update(rule=("", "clear"))
+        self.assertEqual(settings.privacy_rules(settings.load()), {})
+        self.assertEqual(settings.load()["provider"], "apple")

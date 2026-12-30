@@ -7,6 +7,9 @@ if [[ -f ${0:A:h}/zshart.zsh ]]; then
 fi
 for python in "$prefix/bin/python3" /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
   if [[ -x $python && -f $root/onboarding.py ]]; then
+    if [[ $1 == doctor ]]; then
+      exec "$python" -I "$root/helper.py" doctor
+    fi
     exec "$python" -I "$root/onboarding.py" "$@"
   fi
 done

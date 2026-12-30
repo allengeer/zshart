@@ -1,6 +1,6 @@
 cask "zshart" do
-  version "0.2.1"
-  sha256 "b802ef0745de6043b584d9bf97a17bf82fbe7592897a885d759c4873850249d0"
+  version "0.2.2"
+  sha256 "8a625b8f0c1302268443df908a5a171cf5acc644ed3c72b1693fb7d17603ebc3"
 
   url "https://github.com/allengeer/zshart/releases/download/v#{version}/zshart.zip"
   name "Zshart"

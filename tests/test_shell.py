@@ -223,7 +223,6 @@ class Shell(unittest.TestCase):
                 "where is logs",
                 "what is my current directory",
                 "echo hello world",
-                "find files with the word gpg in them in current dir",
                 "zzread 'my notes.txt'",
             ],
         )
@@ -306,3 +305,127 @@ class Shell(unittest.TestCase):
         self.assertFalse((self.d / "surprise").exists())
         (self.d / "files").symlink_to("missing")
         self.assertNotIn("zshart →", self.runline("show files"))
+
+    def test_short_search_without_provider(self):
+        self.runline("export GPU_PYTHON=/missing")
+        (self.d / "yes.txt").write_text("at home")
+        (self.d / "no.txt").write_text("homework")
+        (self.d / "nested").mkdir()
+        (self.d / "nested/hidden.txt").write_text("home")
+        self.z.sendline("find files with word home")
+        self.z.expect_exact("Run /usr/bin/find")
+        self.z.expect_exact("n cancel")
+        out = self.runline("y")
+        self.assertIn("./yes.txt", out)
+        self.assertNotIn("no.txt", out)
+        self.assertNotIn("hidden.txt", out)
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_startup_assignment_is_private(self):
+        rc = self.d / ".zshrc"
+        rc.write_text("# unchanged")
+        assignment = "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1"
+        self.z.sendline(f"put export {assignment} in .zshrc")
+        self.z.expect_exact("p permanent / n cancel")
+        out = self.runline("n")
+        self.assertIn("variable assignments may contain secrets", out)
+        self.assertNotIn(assignment, out.split("zshart declined locally:", 1)[1])
+        self.assertIn("status=127", self.runline("echo status=$?"))
+        self.assertEqual(rc.read_text(), "# unchanged")
+        self.assertFalse((self.d / "requests").exists())
+        self.predict("pwd")
+        self.runline("zzwhere")
+        self.assertNotIn(assignment, (self.d / "requests").read_text())
+
+    def test_private_export_once(self):
+        rc = self.d / ".zshrc"
+        rc.write_text("# initial\n")
+        rc.chmod(0o600)
+        cmd = "put export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 in .zshrc"
+        self.runline("zshart-config privacy CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS once")
+        self.z.sendline(cmd)
+        self.z.expect_exact("in plain text? [y/N]")
+        self.runline("n")
+        self.assertEqual(rc.read_text(), "# initial\n")
+        self.cancel_privacy(cmd)
+        self.runline("zshart-config privacy CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS once")
+        self.z.sendline(cmd)
+        self.z.expect_exact("in plain text? [y/N]")
+        self.runline("y")
+        self.assertIn("export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1", rc.read_text())
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_assignment_scopes(self):
+        cmd = "zzcheck FEATURE=somevalue"
+        self.predict("pwd")
+        for scope in ("session", "hour", "day", "permanent"):
+            self.runline("zshart-config privacy FEATURE " + scope)
+            self.z.sendline(cmd)
+            self.z.expect_exact("n cancel")
+            self.runline("n")
+            self.assertNotIn(
+                "somevalue", (self.d / ".config/zshart/privacy.json").read_text()
+            )
+            self.start()
+            if scope == "session":
+                self.cancel_privacy(cmd)
+            else:
+                self.z.sendline(cmd)
+                self.z.expect_exact("n cancel")
+                self.runline("n")
+            self.runline("zshart-config privacy FEATURE revoke")
+            self.cancel_privacy(cmd)
+
+    def cancel_privacy(self, cmd):
+        self.z.sendline(cmd)
+        self.z.expect_exact("p permanent / n cancel")
+        self.assertIn("declined locally", self.runline("n"))
+
+    def test_private_mode_and_inline(self):
+        rc = self.d / ".zshrc"
+        rc.write_text("# preserve")
+        rc.chmod(0o644)
+        cmd = "put export FEATURE=demo in .zshrc"
+        self.z.sendline(cmd)
+        self.z.expect_exact("p permanent / n cancel")
+        self.assertIn("mode 600", self.runline("s"))
+        self.assertEqual(rc.read_text(), "# preserve")
+        self.assertIn("FEATURE session", self.runline("zshart-config privacy list"))
+        self.runline("zshart-config privacy revoke-all")
+        self.cancel_privacy(cmd)
+
+    def test_cross_shell_revoke_all(self):
+        self.predict("touch marker")
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("s session")
+        self.runline("s")
+        self.runline("zshart-config privacy FEATURE session")
+        first = self.z
+        self.start()
+        second = self.z
+        self.runline("zshart-grants revoke-all")
+        self.z = first
+        self.assertIn("FEATURE session", self.runline("zshart-config privacy list"))
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("s session")
+        self.runline("n")
+        self.z = second
+        self.runline("zshart-config privacy revoke-all")
+        self.z = first
+        self.assertNotIn("FEATURE session", self.runline("zshart-config privacy list"))
+
+    def test_independent_bulk_revoke(self):
+        self.runline("zshart-config privacy FLAG permanent")
+        self.predict("touch marker")
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("a always")
+        self.runline("a")
+        self.runline("zshart-config privacy revoke-all")
+        self.assertNotIn("FLAG", self.runline("zshart-config privacy list"))
+        self.assertNotIn("cancel", self.runline("zztouch marker"))
+        self.runline("zshart-config privacy FLAG permanent")
+        self.runline("zshart-grants revoke-all")
+        self.assertIn("FLAG permanent", self.runline("zshart-config privacy list"))
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("n cancel")
+        self.runline("n")
