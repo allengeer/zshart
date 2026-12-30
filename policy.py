@@ -105,6 +105,8 @@ def classify(answer, request):
         return "display", []
     if name in MANDATORY or any(os.path.basename(x) == "sudo" for x in a):
         return "ask", a
+    if name == "date" and len(a) == 1:
+        return "safe", a
     if name in {"sort", "file", "stat", "grep", "du", "date", "chown", "ln"}:
         return "ask", a
     return ("safe" if low_risk(name, a[1:], request) else "grant"), a
