@@ -1,0 +1,170 @@
+[[ -o interactive ]] || return 0
+typeset -g _za_root=${${(%):-%x}:A:h}
+typeset -g _za_py=${GPU_PYTHON:-"$HOME/Library/Application Support/GPU Pipeline/venv/bin/python"}
+if [[ ${ZSHART_CAPTURE:-0} == 1 ]]; then
+  coproc "$_za_py" "$_za_root/helper.py" capture "$ZSH_VERSION" "${ZSHART_MODEL:-v3}"
+  exec {za_in}<&p {za_out}>&p
+  command_not_found_handler() {
+    local reply
+    print -ru $za_out -- "${*:2}" || return 127
+    IFS= read -r -u $za_in reply || return 127
+    print -r -- "$reply"
+  }
+  return 0
+fi
+# Reinstall functions on source, including over 0.1.0, without replacing
+# the session channel, history or disable state.
+# The provider worker uses GPU_PYTHON separately. Avoid PATH or cwd lookup.
+typeset -g _za_runtime
+for _za_runtime in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$_za_py" /usr/bin/python3; do
+  if [[ $_za_runtime == /* && -x $_za_runtime ]]; then
+    _za_py=$_za_runtime
+    break
+  fi
+done
+autoload -Uz add-zsh-hook
+typeset -gi _za_disabled=${_za_disabled:-0}
+if [[ -z ${_za_fd-} ]]; then
+  typeset -ga _za_grants=() _za_history=()
+  typeset -g _za_pending='' _za_dir
+  _za_dir=$(mktemp -d "${TMPDIR:-/tmp}/zshart.XXXXXXXX") || return 1
+  mkfifo -m 600 "$_za_dir/grants" || return 1
+  exec {_za_fd}<>"$_za_dir/grants" || return 1
+  command rm -f "$_za_dir/grants"
+  command rmdir "$_za_dir"
+fi
+# Settings writes replace the inode. Recheck only on changes, including
+# changes made from a different shell, and discard any in-flight history.
+zmodload -F zsh/stat b:zstat || return 1
+typeset -gi _za_persistent=0
+typeset -g _za_revision=''
+_za_sync() {
+  emulate -L zsh
+  local file="$HOME/.config/zshart/config.json" revision=absent
+  local -A meta
+  if [[ -e $file || -L $file ]]; then
+    zstat -L -H meta "$file" 2>/dev/null || { _za_revision=; _za_persistent=1; _za_history=(); _za_pending=''; return 0; }
+    revision="$meta[device]:$meta[inode]:$meta[mtime]:$meta[size]"
+  fi
+  if [[ $revision != $_za_revision ]]; then
+    _za_revision=$revision
+    _za_history=()
+    _za_pending=''
+    _za_persistent=0
+    if [[ $revision != absent ]]; then
+      local -i rc=0
+      "$_za_py" -I "$_za_root/helper.py" config active "$_za_fd" || rc=$?
+      (( rc == 0 )) || _za_persistent=1
+      # An unreadable file may be repaired without changing its inode.
+      (( rc <= 1 )) || _za_revision=
+    fi
+  fi
+  return 0
+}
+_za_before() {
+  _za_sync
+  _za_pending=''
+  (( _za_disabled || _za_persistent )) || _za_pending=$1
+  return 0
+}
+_za_after() {
+  emulate -L zsh
+  _za_sync
+  local key
+  while IFS= read -r -t 0 -u $_za_fd key; do
+    [[ $key == disable ]] && _za_disabled=1
+    [[ $key =~ '^[a-f0-9]{64}$' ]] && _za_grants+=("$key")
+  done
+  if [[ $_za_disabled == 0 && $_za_persistent == 0 && $_za_pending != zshart-config* && -n $_za_pending && ${ZSHART_HISTORY_DEPTH:-5} != 0 ]]; then
+    _za_history+=("$_za_pending")
+    (( ${#_za_history} > 50 )) && _za_history=("${(@)_za_history[-50,-1]}")
+  fi
+  _za_pending=''
+  return 0
+}
+add-zsh-hook preexec _za_before
+add-zsh-hook precmd _za_after
+zshart-grants() {
+  emulate -L zsh
+  case $1 in
+    list)
+      print -rl -- 'session' "${_za_grants[@]}" 'permanent'
+      "$_za_py" -I "$_za_root/helper.py" list ;;
+    revoke)
+      [[ $2 =~ '^[a-f0-9]{64}$' ]] || return 1
+      _za_grants=("${(@)_za_grants:#$2}")
+      "$_za_py" -I "$_za_root/helper.py" revoke "$2" ;;
+    *) print -u2 'usage: zshart-grants list | revoke HASH'; return 1 ;;
+  esac
+}
+zshart-config() {
+  emulate -L zsh
+  (( $# )) || set -- status
+  case $1 in
+    status) if (( _za_disabled )); then print 'Disabled for this session'; return 0; fi ;;
+    suggestions)
+      [[ $# == 2 && ( $2 == on || $2 == off ) ]] || { print -u2 'usage: zshart-config suggestions on|off'; return 1; }
+      "$_za_py" -I "$_za_root/helper.py" config suggestions "$_za_fd" "$2"
+      return $? ;;
+    setup|disable|enable|reset) ;;
+    *) print -u2 'usage: zshart-config status | setup | enable | disable | reset | suggestions on|off'; return 1 ;;
+  esac
+  "$_za_py" -I "$_za_root/helper.py" config "$1" "$_za_fd" || return $?
+  if [[ $1 == enable || $1 == reset ]]; then
+    _za_disabled=0
+    _za_history=()
+  fi
+  return 0
+}
+command_not_found_handler() {
+  emulate -L zsh
+  _za_sync
+  (( _za_disabled || _za_persistent )) && return 127
+  [[ -t 0 && -t 1 && -t 2 ]] || return 127
+  printf '%s\0' "${(j: :)_za_grants}" "${_za_history[@]}" |
+    "$_za_py" -I "$_za_root/helper.py" run "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
+}
+
+# Zsh resolves "where" before command_not_found_handler. Only intercept
+# location questions at the interactive prompt. Preserve custom definitions.
+if (( ! $+functions[where] && ! $+aliases[where] )); then
+  function where {
+    _za_sync
+    if [[ $# -ge 2 && ( $1 == is || $1 == are ) && -t 0 && -t 1 && -t 2 ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      command_not_found_handler where "$@"
+    else
+      builtin where "$@"
+    fi
+  }
+fi
+zshart-ask() {
+  (( $# )) || { print -u2 'usage: zshart-ask prompt'; return 1; }
+  command_not_found_handler "$@"
+}
+
+# Leave normal utility syntax, pipelines and custom definitions alone.
+if (( ! $+functions[what] && ! $+aliases[what] )); then
+  function what {
+    _za_sync
+    if [[ $# -ge 2 && ( $1 == is || $1 == are ) && -t 0 && -t 1 && -t 2 ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      command_not_found_handler what "$@"
+    else
+      command what "$@"
+    fi
+  }
+fi
+if (( ! $+functions[find] && ! $+aliases[find] )); then
+  function find {
+    _za_sync
+    if [[ $# -ge 3 && ( $1 == files || $1 == directories || $1 == folders ) &&
+          ( $2 == with || $2 == containing || $2 == named || $2 == matching ) &&
+          -t 0 && -t 1 && -t 2 && ! -e $1 && ! -L $1 ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      command_not_found_handler find "$@"
+    else
+      command find "$@"
+    fi
+  }
+fi
