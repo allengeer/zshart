@@ -17,6 +17,10 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.context(["password", "abc"], h, 5)
 
+    def test_date_arguments_require_approval(self):
+        self.assertEqual(policy.classify("date", ["time"])[0], "safe")
+        self.assertEqual(policy.classify("date 01011200", ["time"])[0], "ask")
+
     def test_approval(self):
         for name in policy.MANDATORY:
             self.assertIn(

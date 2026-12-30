@@ -386,8 +386,46 @@ def request_scope(name, channel, local):
     return True
 
 
+def volume(phrase):
+    saved = settings.load()
+    if saved.get("disabled"):
+        return 127
+    cfg = settings.effective(saved)
+    match = re.fullmatch(
+        r"(?:go to (?:the )?(.+) volume|(?:find|search for) (?:the )?(.+) volume and go there)",
+        phrase,
+        re.I | re.ASCII,
+    )
+    name = (match[1] or match[2]) if match else ""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,254}", name):
+        print("zshart: invalid volume name", file=sys.stderr)
+        return 127
+    root = Path("/Volumes")
+    matches = [p for p in root.iterdir() if p.name.casefold() == name.casefold()]
+    if len(matches) != 1 or not mounted(matches[0]):
+        print("zshart: no unique mounted volume named", name, file=sys.stderr)
+        return 127
+    target = matches[0]
+    command = "cd -- " + shlex.quote(str(target))
+    if cfg["suggestions"] == "on":
+        print("zshart suggestion only:", command, file=sys.stderr)
+        return 127
+    if ask(f"Run {command}? [y once / n cancel]").lower() != "y":
+        return 127
+    if not mounted(target):
+        return 127
+    print(target)
+    return 0
+
+
+def mounted(target):
+    return target.is_dir() and not target.is_symlink() and os.path.ismount(target)
+
+
 def main():
     op = sys.argv[1]
+    if op == "volume":
+        return volume(sys.argv[2])
     if op == "doctor":
         return doctor()
     if op == "clear-privacy":
@@ -475,6 +513,11 @@ def main():
             file=sys.stderr,
         )
         return 127
+    if " ".join(args).casefold() == "current time":
+        kind, argv = policy.classify("date", args)
+        if kind != "safe":
+            return 127
+        return execute(kind, argv, session, channel)
     # An exact current-directory listing needs no history or inference.
     if " ".join(args) in {"show files", "list files"}:
         kind, argv = policy.classify("ls", args)

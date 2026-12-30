@@ -75,6 +75,39 @@ class Shell(unittest.TestCase):
     def predict(self, s):
         (self.d / "prediction").write_text(s)
 
+    def test_volume_and_time(self):
+        self.assertIn("/bin/date", self.runline("current time"))
+        self.assertIn("invalid volume", self.runline("go to ../bad volume"))
+        self.assertIn(
+            "no unique mounted", self.runline("find MissingXYZ volume and go there")
+        )
+        self.assertIn(
+            "prediction", self.runline("touch prediction; find . -name prediction")
+        )
+        self.assertFalse((self.d / "requests").exists())
+
+    @unittest.skipUnless(os.path.ismount("/Volumes/RAIDS"), "requires RAIDS mount")
+    def test_live_volume(self):
+        for request in (
+            "go to RAIDS volume",
+            "find RAIDS Volume and go there",
+            "search for the RAIDS volume and go there",
+        ):
+            self.z.sendline(request)
+            self.z.expect_exact("Run cd -- /Volumes/RAIDS?")
+            self.runline("y")
+            self.assertIn("/Volumes/RAIDS", self.runline("pwd"))
+            self.runline("cd ~")
+        self.z.sendline("go to RAIDS volume")
+        self.z.expect_exact("Run cd -- /Volumes/RAIDS?")
+        self.runline("n")
+        self.assertIn(str(self.d), self.runline("pwd"))
+        self.assertIn(
+            "suggestion only", self.runline("ZSHART_SUGGESTIONS=on go to RAIDS volume")
+        )
+        self.assertIn(str(self.d), self.runline("pwd"))
+        self.assertFalse((self.d / "requests").exists())
+
     def test_session(self):
         self.predict("touch marker")
         self.z.sendline("zztouch marker")

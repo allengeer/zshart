@@ -180,8 +180,44 @@ if (( ! $+functions[where] && ! $+aliases[where] )); then
     fi
   }
 fi
+# Only an explicit volume request can change the interactive shell's cwd.
+_za_volume() {
+  emulate -L zsh
+  [[ -t 0 && -t 1 && -t 2 ]] || return 2
+  local phrase="$*" target arg
+  local pattern='^(go to (the )?.+ volume|(find|search for) (the )?.+ volume and go there)$'
+  [[ ${(L)phrase} =~ $pattern ]] || return 2
+  _za_sync
+  (( _za_disabled || _za_persistent )) && return 2
+  for arg in "${@:2}"; do
+    [[ -e $arg || -L $arg ]] && return 2
+  done
+  target=$("$_za_py" -I "$_za_root/helper.py" volume "$phrase") || return 127
+  [[ $target == /Volumes/* && ${target:h} == /Volumes && -d $target && ! -L $target ]] || return 127
+  builtin cd -- "$target" || return 127
+}
+
+if (( ! $+functions[go] && ! $+aliases[go] )); then
+  function go {
+    local rc=0
+    _za_volume go "$@" || rc=$?
+    (( rc == 2 )) || return $rc
+    command go "$@"
+  }
+fi
+if (( ! $+functions[search] && ! $+aliases[search] )); then
+  function search {
+    local rc=0
+    _za_volume search "$@" || rc=$?
+    (( rc == 2 )) || return $rc
+    command search "$@"
+  }
+fi
 zshart-ask() {
   (( $# )) || { print -u2 'usage: zshart-ask prompt'; return 1; }
+  local rc=0
+  _za_volume "$@" || rc=$?
+  (( rc == 2 )) || return $rc
   command_not_found_handler "$@"
 }
 
@@ -199,6 +235,9 @@ if (( ! $+functions[what] && ! $+aliases[what] )); then
 fi
 if (( ! $+functions[find] && ! $+aliases[find] )); then
   function find {
+    local rc=0
+    _za_volume find "$@" || rc=$?
+    (( rc == 2 )) || return $rc
     _za_sync
     if [[ $# -ge 3 && ( $1 == files || $1 == directories || $1 == folders ) &&
           ( $2 == with || $2 == containing || $2 == named || $2 == matching ) &&
