@@ -187,8 +187,11 @@ To add coverage, edit SUITE in dataset.py. Separate alternative phrasings with a
 
 ```zsh
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python tests/stress_zsh.py
 .venv/bin/python benchmark.py v3
 ```
+
+The standalone stress test runs 500 distinct requests in ten disposable interactive shells. It passes selected phrases directly and quotes other requests through `zshart-ask`. It uses simulated provider replies and declines approval prompts. After every input it checks that the same shell can run another command in the original directory. Timeouts, unexpected exits, tracebacks and unexpected statuses fail the run. Inspect `artifacts/stress-500.jsonl` for each request, typed line, simulated response, status and terminal output. A clean refusal counts as a responsive shell. This test does not score the model.
 
 The tests use temporary homes, synthetic responses and real interactive Zsh processes. The benchmark requires the private service, overwrites the result files, and never executes predictions. Use a fresh service for cold loads. Running benchmark.py without arguments rebuilds the original base and v1 report. Commands target Linux, while this run measures native macOS Zsh. No container is needed.
 
