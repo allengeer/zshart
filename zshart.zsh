@@ -23,6 +23,7 @@ for _za_runtime in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$_za_py" /u
   fi
 done
 autoload -Uz add-zsh-hook
+typeset -ga _za_privacy
 typeset -gi _za_disabled=${_za_disabled:-0}
 if [[ -z ${_za_fd-} ]]; then
   typeset -ga _za_grants=() _za_history=()
@@ -42,6 +43,21 @@ _za_sync() {
   emulate -L zsh
   local file="$HOME/.config/zshart/config.json" revision=absent
   local -A meta
+  local kind epoch marker
+  for kind in privacy grants; do
+    marker="$HOME/.config/zshart/$kind.epoch"
+    epoch=none
+    if [[ -f $marker && ! -L $marker ]]; then
+      epoch=$(<"$marker")
+    fi
+    if [[ $kind == privacy && $epoch != ${_za_privacy_epoch-} ]]; then
+      typeset -g _za_privacy_epoch=$epoch
+      _za_privacy=()
+    elif [[ $kind == grants && $epoch != ${_za_grants_epoch-} ]]; then
+      typeset -g _za_grants_epoch=$epoch
+      _za_grants=()
+    fi
+  done
   if [[ -e $file || -L $file ]]; then
     zstat -L -H meta "$file" 2>/dev/null || { _za_revision=; _za_persistent=1; _za_history=(); _za_pending=''; return 0; }
     revision="$meta[device]:$meta[inode]:$meta[mtime]:$meta[size]"
@@ -72,6 +88,7 @@ _za_after() {
   _za_sync
   local key
   while IFS= read -r -t 0 -u $_za_fd key; do
+    [[ $key =~ '^privacy:[A-Za-z_][A-Za-z0-9_]{0,254}$' ]] && _za_privacy+=("${key#privacy:}")
     [[ $key == disable ]] && _za_disabled=1
     [[ $key =~ '^[a-f0-9]{64}$' ]] && _za_grants+=("$key")
   done
@@ -90,11 +107,14 @@ zshart-grants() {
     list)
       print -rl -- 'session' "${_za_grants[@]}" 'permanent'
       "$_za_py" -I "$_za_root/helper.py" list ;;
+    revoke-all)
+      "$_za_py" -I "$_za_root/helper.py" clear-grants || return $?
+      _za_grants=() ;;
     revoke)
       [[ $2 =~ '^[a-f0-9]{64}$' ]] || return 1
       _za_grants=("${(@)_za_grants:#$2}")
       "$_za_py" -I "$_za_root/helper.py" revoke "$2" ;;
-    *) print -u2 'usage: zshart-grants list | revoke HASH'; return 1 ;;
+    *) print -u2 'usage: zshart-grants list | revoke HASH | revoke-all'; return 1 ;;
   esac
 }
 zshart-config() {
@@ -102,14 +122,36 @@ zshart-config() {
   (( $# )) || set -- status
   case $1 in
     status) if (( _za_disabled )); then print 'Disabled for this session'; return 0; fi ;;
+    doctor) "$_za_py" -I "$_za_root/helper.py" doctor; return $? ;;
+    privacy)
+      if [[ $# == 2 && $2 == revoke-all ]]; then
+        "$_za_py" -I "$_za_root/helper.py" clear-privacy || return $?
+        _za_privacy=()
+        return 0
+      fi
+      if [[ $# == 1 || ( $# == 2 && $2 == list ) ]]; then
+        local name
+        for name in "${_za_privacy[@]}"; do print -r -- "$name session"; done
+        "$_za_py" -I "$_za_root/helper.py" privacy list
+        return $?
+      fi
+      if [[ $# != 3 || ! $2 =~ '^[A-Za-z_][A-Za-z0-9_]{0,254}$' || ! $3 =~ '^(once|session|hour|day|permanent|revoke)$' ]]; then
+        print -u2 'usage: zshart-config privacy NAME once|session|hour|day|permanent|revoke'
+        return 1
+      fi
+      "$_za_py" -I "$_za_root/helper.py" privacy "$2" "$3" || return $?
+      _za_privacy=("${(@)_za_privacy:#$2}")
+      [[ $3 == session ]] && _za_privacy+=("$2")
+      return 0 ;;
     suggestions)
       [[ $# == 2 && ( $2 == on || $2 == off ) ]] || { print -u2 'usage: zshart-config suggestions on|off'; return 1; }
       "$_za_py" -I "$_za_root/helper.py" config suggestions "$_za_fd" "$2"
       return $? ;;
     setup|disable|enable|reset) ;;
-    *) print -u2 'usage: zshart-config status | setup | enable | disable | reset | suggestions on|off'; return 1 ;;
+    *) print -u2 'usage: zshart-config status | setup | enable | disable | reset | privacy | suggestions on|off'; return 1 ;;
   esac
   "$_za_py" -I "$_za_root/helper.py" config "$1" "$_za_fd" || return $?
+  [[ $1 == reset ]] && _za_privacy=()
   if [[ $1 == enable || $1 == reset ]]; then
     _za_disabled=0
     _za_history=()
@@ -121,8 +163,8 @@ command_not_found_handler() {
   _za_sync
   (( _za_disabled || _za_persistent )) && return 127
   [[ -t 0 && -t 1 && -t 2 ]] || return 127
-  printf '%s\0' "${(j: :)_za_grants}" "${_za_history[@]}" |
-    "$_za_py" -I "$_za_root/helper.py" run "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
+  printf '%s\0' "${(j: :)_za_grants}" "privacy:${(j: :)_za_privacy}" "${_za_history[@]}" |
+    "$_za_py" -I "$_za_root/helper.py" run-scoped "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
 }
 
 # Zsh resolves "where" before command_not_found_handler. Only intercept

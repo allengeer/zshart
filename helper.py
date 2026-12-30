@@ -1,3 +1,4 @@
+import fcntl
 import asyncio
 import json
 import os
@@ -5,6 +6,7 @@ import platform
 import re
 import shlex
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -14,6 +16,7 @@ from dataset import messages  # noqa: E402
 import policy  # noqa: E402
 import providers  # noqa: E402
 import settings  # noqa: E402
+import onboarding  # noqa: E402
 
 
 def system():
@@ -107,6 +110,7 @@ def select_provider(saved, channel, setup=False, status=False):
             if selected and selected["provider"] == "gpupipeline":
                 print("Requested model:", ascii(selected["model"]))
                 print("Socket:", ascii(selected["socket"]))
+                print("Catalog match only. Loaded model identity is unverified.")
             if names:
                 print("Local models:", ", ".join(names))
             return selected
@@ -219,8 +223,191 @@ def approve(kind, argv, session, channel):
     return False
 
 
+def startup_export(name, value):
+    # No shell evaluation. Always require a separate affirmative answer.
+    path = Path(os.getenv("ZDOTDIR") or Path.home()) / ".zshrc"
+    if not path.is_absolute() or not str(path).isprintable():
+        return 127
+    if path.exists() and path.lstat().st_mode & 0o077:
+        print(
+            "zshart declined: exports require a private .zshrc (mode 600). No permissions changed.",
+            file=sys.stderr,
+        )
+        return 127
+    old = onboarding.read_rc(path)
+    content = old or b""
+    if re.search(rb"(?m)^\s*(?:export\s+)?" + name.encode() + rb"=", content):
+        print(
+            "zshart: variable already defined. Review the existing line.",
+            file=sys.stderr,
+        )
+        return 127
+    if (
+        ask(f"Append export {name}=<hidden> to {path} in plain text? [y/N]").lower()
+        != "y"
+    ):
+        return 127
+    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_APPEND
+    if old is None:
+        flags |= os.O_CREAT | os.O_EXCL
+    with os.fdopen(os.open(path, flags, 0o600), "r+b") as out:
+        onboarding.check(out)
+        settings.private(os.fstat(out.fileno()))
+        fcntl.flock(out, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if out.read() != content:
+            return 127
+        out.write(("\nexport " + name + "=" + shlex.quote(value) + "\n").encode())
+    print(f"Saved {name}. Open a new Zsh session to apply it.", file=sys.stderr)
+    return 0
+
+
+def doctor():
+    print("Installation:", ascii(str(ROOT)))
+    problems = 0
+    for file in (
+        "helper.py",
+        "zshart.zsh",
+        "settings.py",
+        "providers.py",
+        "policy.py",
+        "dataset.py",
+        "onboarding.py",
+    ):
+        if not (ROOT / file).is_file():
+            print("Missing:", file)
+            problems += 1
+    rc = Path(os.getenv("ZDOTDIR") or Path.home()) / ".zshrc"
+    try:
+        content = onboarding.read_rc(rc) or b""
+        print(
+            "Startup:",
+            "managed"
+            if onboarding.block() in content
+            else "custom"
+            if b"zshart.zsh" in content
+            else "not enabled",
+        )
+        if rc.exists() and rc.lstat().st_mode & 0o077:
+            print("Exports blocked: .zshrc requires mode 600")
+    except (OSError, ValueError):
+        print("Startup: unsafe or unreadable .zshrc")
+        problems += 1
+    saved = settings.load()
+    policy.grants()
+    print("Settings and grants: readable or absent")
+    print(
+        "Recovery:", "disabled" if saved.get("disabled") else "enabled in configuration"
+    )
+    cfg = settings.effective(saved)
+    available = []
+    for provider in settings.PROVIDERS:
+        try:
+            selected, names = providers.probe(provider, cfg)
+            available.append(provider)
+            print(provider, "available", ", ".join(names))
+            if provider == "gpupipeline":
+                print(
+                    "Requested model:",
+                    ascii(selected["model"]),
+                    "Socket:",
+                    ascii(selected["socket"]),
+                )
+                print("Catalog match only. Loaded model identity is unverified.")
+        except providers.Unavailable as exc:
+            print(provider, str(exc))
+    return int(
+        bool(problems) or not available or cfg["provider"] not in ["auto", *available]
+    )
+
+
+def retry_empty(selected, context):
+    print(
+        f"zshart unavailable: {selected['provider']} returned an empty response. Run zshart doctor.",
+        file=sys.stderr,
+    )
+    for provider in settings.PROVIDERS:
+        if provider == selected["provider"]:
+            continue
+        try:
+            config, names = providers.probe(provider, selected)
+        except providers.Unavailable:
+            continue
+        config = dict(config, provider=provider)
+        if len(names) > 1:
+            for index, name in enumerate(names, 1):
+                print(index, name, file=sys.stderr)
+            choice = ask("Fallback model number [blank cancels]")
+            if (
+                not choice.isascii()
+                or not choice.isdigit()
+                or not 1 <= int(choice) <= len(names)
+            ):
+                return ""
+            config["ollama_model"] = names[int(choice) - 1]
+        elif names:
+            config["ollama_model"] = names[0]
+        model = {
+            "gpupipeline": config["model"],
+            "apple": "on-device",
+            "ollama": config["ollama_model"],
+        }[provider]
+        if ask(
+            f"Resend this request and filtered history to {provider} ({model}) once? [y/N]"
+        ).lower() not in ("y", "yes"):
+            return ""
+        if settings.load().get("disabled"):
+            return ""
+        return providers.infer(config, context)
+    return ""
+
+
+def request_scope(name, channel, local):
+    destination = (
+        "handle this export locally (longer grants also allow future values to reach a local model)"
+        if local
+        else "send this assignment including its value to a local model"
+    )
+    choice = ask(
+        f"Private variable {name}: allow Zshart to {destination}? [o once / s session / h hour / d day / p permanent / n cancel]"
+    ).lower()
+    scope = {
+        "o": "once",
+        "s": "session",
+        "h": "hour",
+        "d": "day",
+        "p": "permanent",
+    }.get(choice, choice)
+    if scope not in ("once", "session", "hour", "day", "permanent"):
+        return False
+    if scope == "session":
+        os.write(channel, ("privacy:" + name + "\n").encode())
+    elif scope != "once":
+        settings.privacy(name, scope)
+    return True
+
+
 def main():
     op = sys.argv[1]
+    if op == "doctor":
+        return doctor()
+    if op == "clear-privacy":
+        settings.update(rule=("", "clear"))
+        return 0
+    if op == "clear-grants":
+        policy.update_grant("", clear=True)
+        return 0
+    if op == "privacy":
+        if len(sys.argv) == 3 and sys.argv[2] == "list":
+            for name, scope in sorted(settings.privacy_rules(settings.load()).items()):
+                print(
+                    name,
+                    scope if isinstance(scope, str) else "until " + time.ctime(scope),
+                )
+        else:
+            name, scope = sys.argv[2:]
+            settings.privacy(name, scope)
+            print(name, scope)
+        return 0
     if op == "list":
         print(*sorted(policy.grants()), sep="\n")
         return 0
@@ -235,7 +422,59 @@ def main():
     version, depth, channel, *args = sys.argv[2:]
     stream = sys.stdin.buffer.read().decode().split("\0")
     session, history = stream[0].split(), stream[1:]
-    history = policy.context(args, history, int(depth))
+    local_rules = []
+    if op == "run-scoped" and history and history[0].startswith("privacy:"):
+        local_rules = history.pop(0)[8:].split()
+    depth = int(depth)
+    assignments = [
+        (i, arg.split("=", 1))
+        for i, arg in enumerate(args)
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", arg)
+    ]
+    checked = args.copy()
+    overridden = False
+    if (
+        len(assignments) == 1
+        and len(" ".join(args)) <= 1024
+        and " ".join(args).isprintable()
+    ):
+        i, (name, value) = assignments[0]
+        checked[i] = "assignment"
+        if not policy.sensitive(" ".join(checked)):
+            overridden = name in local_rules or (
+                name in settings.privacy_rules(saved)
+                and settings.privacy(name, "consume")
+            )
+        local_export = (
+            args[:2] == ["put", "export"]
+            and i == 2
+            and args[3:]
+            in (
+                ["in", ".zshrc"],
+                ["in", "~/.zshrc"],
+                ["in", str(Path.home() / ".zshrc")],
+            )
+        )
+        if (
+            not overridden
+            and len(name) <= 255
+            and not policy.sensitive(" ".join(checked))
+        ):
+            overridden = request_scope(name, int(channel), local_export)
+        if overridden and local_export:
+            return startup_export(name, value)
+    try:
+        history = policy.context(checked if overridden else args, history, depth)
+    except ValueError:
+        if any(re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", arg) for arg in args):
+            reason = "variable assignments may contain secrets. Use zshart-config privacy NAME once|session|hour|day|permanent to allow one named variable."
+        else:
+            reason = "input may contain sensitive data or unsupported characters, or exceed the length limit."
+        print(
+            f"zshart declined locally: {reason} Nothing sent to a model.",
+            file=sys.stderr,
+        )
+        return 127
     # An exact current-directory listing needs no history or inference.
     if " ".join(args) in {"show files", "list files"}:
         kind, argv = policy.classify("ls", args)
@@ -252,29 +491,17 @@ def main():
             "zshart: please restate the request with the correction.", file=sys.stderr
         )
         return 127
-    selected = select_provider(saved, int(channel))
-    if not selected or settings.load().get("disabled"):
-        return 127
     # Preserve word boundaries for quoted paths while sending one request string.
     prompt = args[0] if len(args) == 1 else shlex.join(args)
-    raw = providers.infer(selected, messages(prompt, system(), version, history))
-    if not raw.strip():
-        print(
-            f"zshart unavailable: {selected['provider']} returned an empty response. "
-            "Check the requested model and socket with zshart-config status.",
-            file=sys.stderr,
-        )
-        return 127
-    answer = policy.correct_typo(args, clean_answer(raw))
     # Limit this precise content search to regular files in the current
     # directory. Never execute a generated find expression or shell pipeline.
     search = re.fullmatch(
         r"(?:find|list|show) (?:all )?files (?:with|containing) (?:the )?word ([A-Za-z0-9_]+)"
-        r"(?: in them)?(?: in (?:the )?(?:current|this) (?:dir|directory|folder)| here)",
+        r"(?: in them)?(?: in (?:the )?(?:current|this) (?:dir|directory|folder)| here)?",
         prompt,
         re.IGNORECASE,
     )
-    show = selected["suggestions"] == "on"
+    show = settings.effective(saved)["suggestions"] == "on"
     if search:
         # Fixed searches replace all operands with a word and ".". Never
         # reinterpret a request containing an existing filesystem name.
@@ -303,8 +530,18 @@ def main():
         if show:
             print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
             return 127
-    else:
-        kind, argv = policy.classify(answer, args)
+        return execute(kind, argv, session, channel)
+    selected = select_provider(saved, int(channel))
+    if not selected or settings.load().get("disabled"):
+        return 127
+    context = messages(prompt, system(), version, history)
+    raw = providers.infer(selected, context)
+    if not raw.strip():
+        raw = retry_empty(selected, context)
+        if not raw.strip():
+            return 127
+    answer = policy.correct_typo(args, clean_answer(raw))
+    kind, argv = policy.classify(answer, args)
     if kind == "display":
         if show:
             print("zshart suggestion only:", ascii(answer), file=sys.stderr)
@@ -343,7 +580,7 @@ def main():
             if show:
                 print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
                 return 127
-    return execute(kind, argv, session, channel)
+    return execute("ask" if overridden else kind, argv, session, channel)
 
 
 def execute(kind, argv, session, channel):
@@ -358,6 +595,37 @@ def execute(kind, argv, session, channel):
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception as e:
-        print("zshart declined or unavailable:", type(e).__name__, file=sys.stderr)
+    except providers.Unavailable as exc:
+        print("zshart: provider unavailable:", exc, file=sys.stderr)
+        sys.exit(127)
+    except PermissionError:
+        print(
+            "zshart: check ownership and permissions with zshart doctor.",
+            file=sys.stderr,
+        )
+        sys.exit(127)
+    except ValueError as exc:
+        reason = str(exc)
+        if reason not in {
+            "invalid prediction",
+            "invalid output",
+            "empty command",
+            "changed filesystem name",
+            "protected filesystem name",
+            "unconfirmed typo",
+            "unfinished reasoning",
+            "invalid provider",
+            "invalid port",
+            "invalid setting",
+            "unsafe config",
+            "invalid privacy rules",
+            "invalid grant store",
+            "unknown setting",
+            "No closing quotation",
+        }:
+            reason = "invalid input, settings or provider response"
+        print("zshart declined:", reason, file=sys.stderr)
+        sys.exit(127)
+    except Exception:
+        print("zshart unavailable: run zshart doctor to check setup.", file=sys.stderr)
         sys.exit(127)

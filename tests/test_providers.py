@@ -105,3 +105,25 @@ class Discovery(unittest.TestCase):
                         dict(port="11434", model="local", messages=["private"])
                     )
                 self.assertEqual(api.call_count, 2)
+
+    def test_identity(self):
+        p.verify_identity({"model": "v3"}, "v3", Path("/model"))
+        with self.assertRaises(p.ModelMismatch):
+            p.verify_identity(
+                {"model": "v3", "runtime_model": "another"}, "v3", Path("/model")
+            )
+
+    def test_empty_retry(self):
+        selected = dict(self.cfg, provider="gpupipeline")
+        context = [{"content": "synthetic"}]
+        with (
+            patch.object(p, "probe", return_value=(selected, [])),
+            patch.object(helper, "ask", side_effect=["n", "y"]),
+            patch.object(helper.settings, "load", return_value={}),
+            patch.object(p, "infer", return_value="pwd") as infer,
+        ):
+            self.assertEqual(helper.retry_empty(selected, context), "")
+            infer.assert_not_called()
+            self.assertEqual(helper.retry_empty(selected, context), "pwd")
+            infer.assert_called_once_with(dict(selected, provider="apple"), context)
+            self.assertEqual(selected["provider"], "gpupipeline")
