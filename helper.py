@@ -513,7 +513,11 @@ def main():
             file=sys.stderr,
         )
         return 127
-    if " ".join(args).casefold() == "current time":
+    if " ".join(args).casefold() in {
+        "current time",
+        "what time is it",
+        "what time id it",
+    }:
         kind, argv = policy.classify("date", args)
         if kind != "safe":
             return 127

@@ -75,6 +75,24 @@ class Shell(unittest.TestCase):
     def predict(self, s):
         (self.d / "prediction").write_text(s)
 
+    def test_reload_what(self):
+        previous = self.d / "zshart.zsh"
+        previous.write_text('function what { command_not_found_handler what "$@"; }')
+        self.runline(f"source '{previous}'; source '{ROOT}/zshart.zsh'")
+        self.assertIn("literal-id", self.runline("printf '@(#)literal-id\\n' > id; what id"))
+        self.runline(f"function what {{ print custom }}; source '{ROOT}/zshart.zsh'")
+        self.assertIn("custom", self.runline("what time id it"))
+
+    def test_what_time(self):
+        for question in ("what time id it", "what time is it", "what TIME IS IT"):
+            output = self.runline(question)
+            self.assertIn("zshart → /bin/date", output)
+            self.assertNotIn("Run ", output)
+        (self.d / "id").write_bytes(b"@(#)literal-id\n")
+        self.assertIn("literal-id", self.runline("what time id it"))
+        self.assertIn("literal-id", self.runline("what id"))
+        self.assertFalse((self.d / "requests").exists())
+
     def test_volume_and_time(self):
         self.assertIn("/bin/date", self.runline("current time"))
         self.assertIn("invalid volume", self.runline("go to ../bad volume"))
