@@ -1,0 +1,14 @@
+#!/bin/zsh -f
+# Homebrew links this launcher into its bin directory.
+prefix=${0:a:h:h}
+root="$prefix/share/zshart"
+if [[ -f ${0:A:h}/zshart.zsh ]]; then
+  root=${0:A:h}
+fi
+for python in "$prefix/bin/python3" /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+  if [[ -x $python && -f $root/onboarding.py ]]; then
+    exec "$python" -I "$root/onboarding.py" "$@"
+  fi
+done
+print -u2 "Zshart requires Python 3 and its installed client."
+exit 1

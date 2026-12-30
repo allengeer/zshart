@@ -1,0 +1,294 @@
+import json
+import os
+import socket
+import subprocess
+import venv
+import tempfile
+import unittest
+from pathlib import Path
+
+import pexpect
+
+ROOT = Path(__file__).resolve().parents[1]
+# The fake client records sanitized requests in a disposable directory.
+FAKE = """
+import json
+class InferenceClient:
+    def __init__(self,*a,**k): pass
+    async def models(self):
+        import os
+        return [dict(name=n,runtime="mlx",path=os.getcwd()) for n in ("v3","fresh")]
+    async def submit(self,model,context):
+        with open('alias','w') as f: f.write(model)
+        with open('requests','a') as f: print(json.dumps(context),file=f)
+        return self
+    async def result(self):
+        with open('prediction') as f: s=f.read()
+        return dict(output=s,model_load_seconds=0,inference_seconds=0)
+"""
+
+
+class Shell(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = Path(tmp.name)
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(self.d / "venv")
+        site = next((self.d / "venv/lib").glob("python*/site-packages"))
+        (site / "gpu_pipeline.py").write_text(FAKE)
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.addCleanup(self.sock.close)
+        self.address = self.d / "gpu.sock"
+        self.sock.bind(str(self.address))
+        self.address.chmod(0o600)
+        self.start()
+
+    def start(self):
+        env = dict(
+            {k: v for k, v in os.environ.items() if not k.startswith("ZSHART_")},
+            ZSHART_MODEL="",
+            HOME=str(self.d),
+            ZSHART_PROVIDER="gpupipeline",
+            ZSHART_SOCKET=str(self.address),
+            GPU_PYTHON=str(self.d / "venv/bin/python"),
+            TERM="dumb",
+            PS1="READY> ",
+        )
+        self.z = pexpect.spawn(
+            "/bin/zsh",
+            ["-if"],
+            cwd=str(self.d),
+            env=env,
+            encoding="utf8",
+            timeout=6,
+            echo=False,
+        )
+        self.addCleanup(self.z.close, force=True)
+        self.z.expect_exact("READY> ")
+        self.runline(f"source '{ROOT}/zshart.zsh'")
+
+    def runline(self, s):
+        self.z.sendline(s)
+        self.z.expect_exact("READY> ")
+        return self.z.before
+
+    def predict(self, s):
+        (self.d / "prediction").write_text(s)
+
+    def test_session(self):
+        self.predict("touch marker")
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("s session")
+        self.runline("s")
+        self.assertTrue((self.d / "marker").exists())
+        self.assertNotIn("cancel", self.runline("zztouch marker"))
+        self.start()
+        self.z.sendline("zztouch marker")
+        self.z.expect_exact("s session")
+        self.runline("a")
+        self.start()
+        self.assertNotIn("cancel", self.runline("zztouch marker"))
+        file = self.d / ".config/zshart/grants.json"
+        self.assertEqual(file.stat().st_mode & 0o777, 0o600)
+        self.runline("zshart-grants revoke " + json.loads(file.read_text())[0])
+        self.assertEqual(json.loads(file.read_text()), [])
+
+    def test_history_and_typo(self):
+        self.runline("echo abc")
+        self.runline("echo password123")
+        self.assertFalse((self.d / "requests").exists())
+        (self.d / "documnts").write_text("fixture")
+        self.predict("cat documents")
+        self.assertIn("fixture", self.runline("cta documnts"))
+        req = json.loads((self.d / "requests").read_text())["messages"]
+        self.assertIn("Zsh", req[0]["content"])
+        self.assertIn("echo abc", req[1]["content"])
+        self.assertNotIn("password", req[1]["content"])
+        self.predict("cat documents")
+        self.assertIn("declined", self.runline("zzread documnts"))
+
+    def test_invalid_typo_prediction(self):
+        for prediction in (
+            "   ",
+            "<think>nothing</think>",
+            "<think>ls",
+            "ls\npwd",
+            "ls '",
+            "ls > marker",
+            "unknown",
+            "pwd",
+            "ls " + "a" * 1024,
+        ):
+            with self.subTest(prediction=prediction):
+                self.predict(prediction)
+                output = self.runline("lss")
+                self.assertNotIn("zshart →", output)
+                self.assertIn("status=127", self.runline("echo status=$?"))
+                self.assertFalse((self.d / "marker").exists())
+
+    def test_denial(self):
+        (self.d / "keep").touch()
+        self.predict("rm keep")
+        self.z.sendline("zzdelete keep")
+        self.z.expect_exact("n cancel")
+        self.runline("a")
+        self.assertTrue((self.d / "keep").exists())
+        self.predict("ls > surprise")
+        self.assertIn("declined unsupported", self.runline("zzlist"))
+        self.runline("zshart-config suggestions on")
+        self.assertIn("suggestion only", self.runline("zzlist"))
+        self.assertFalse((self.d / "surprise").exists())
+        self.predict("")
+        self.assertIn("unavailable", self.runline("zzlist"))
+
+    def test_default_model_and_override(self):
+        self.predict("pwd")
+        self.runline("zzwhere")
+        self.assertEqual((self.d / "alias").read_text(), "v3")
+        self.runline("export ZSHART_MODEL=fresh")
+        self.runline("zzwhere")
+        self.assertEqual((self.d / "alias").read_text(), "fresh")
+
+    def test_disable_and_reset(self):
+        self.runline("export ZSHART_MODEL=absent")
+        self.z.sendline("zzmissing")
+        self.z.expect_exact("gpupipeline:")
+        self.z.expect_exact("s disable session")
+        self.runline("s")
+        self.assertIn("Disabled for this session", self.runline("zshart-config status"))
+        self.assertNotIn("disable session", self.runline("zzmissing"))
+        self.start()
+        self.runline("export ZSHART_MODEL=absent")
+        self.z.sendline("zzmissing")
+        self.z.expect_exact("d disable until enabled")
+        self.runline("d")
+        self.start()
+        self.assertIn("Disabled until enabled", self.runline("zshart-config status"))
+        self.assertNotIn("zshart →", self.runline("zzmissing"))
+        self.runline("zshart-config enable")
+        self.assertIn("Ready: gpupipeline", self.runline("zshart-config status"))
+        self.runline("zshart-config reset")
+        self.assertFalse((self.d / ".config/zshart/config.json").exists())
+
+    def test_noninteractive(self):
+        result = subprocess.run(
+            ["/bin/zsh", "-fc", f"source '{ROOT}/zshart.zsh'; zzmissing"],
+            cwd=self.d,
+            env={"HOME": str(self.d), "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            timeout=3,
+        )
+        self.assertEqual(result.returncode, 127)
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_reload_over_previous_client(self):
+        self.runline("unfunction zshart-config; oldfd=$_za_fd")
+        self.runline(f"source '{ROOT}/zshart.zsh'")
+        self.assertIn("Ready: gpupipeline", self.runline("zshart-config"))
+        self.assertIn(
+            "same channel",
+            self.runline('[[ $_za_fd == $oldfd ]] && print "same channel"'),
+        )
+        self.assertIn(
+            "hooks=1", self.runline("print hooks=${#${(M)precmd_functions:#_za_after}}")
+        )
+        self.predict("pwd")
+        self.assertIn("zshart →", self.runline("zzwhere"))
+
+    def test_prompt_and_builtin_collision(self):
+        self.predict("ls logs")
+        self.runline("zshart-config suggestions on")
+        result = self.runline("where is logs")
+        self.assertIn("find . -name logs", result)
+        self.assertNotIn("Run /bin/ls", result)
+        self.assertIn("/bin/zsh", self.runline("where zsh"))
+        self.predict("pwd")
+        self.runline("what is my current directory")
+        self.runline("zshart-ask echo hello world")
+        self.predict("grep gpg .")
+        out = self.runline("find files with the word gpg in them in current dir")
+        self.assertIn("grep -IlwF -- gpg", out)
+        self.assertNotIn("Run /", out)
+        self.assertIn("./prediction", self.runline("find . -name prediction"))
+        (self.d / "my notes.txt").write_text("file fixture")
+        self.predict("cat 'my notes.txt'")
+        self.assertIn("file fixture", self.runline("zzread 'my notes.txt'"))
+        requests = [
+            json.loads(json.loads(line)["messages"][1]["content"])["request"]
+            for line in (self.d / "requests").read_text().splitlines()
+        ]
+        self.assertEqual(
+            requests,
+            [
+                "where is logs",
+                "what is my current directory",
+                "echo hello world",
+                "find files with the word gpg in them in current dir",
+                "zzread 'my notes.txt'",
+            ],
+        )
+
+    def test_directory_grep_and_feedback(self):
+        self.predict("grep gpg .")
+        self.assertIn("grep needs files", self.runline("zzsearch gpg"))
+        self.predict("ls")
+        self.assertIn("restate the request", self.runline("not quite"))
+        self.assertEqual(len((self.d / "requests").read_text().splitlines()), 1)
+
+    def test_search_approval_and_suggestion_override(self):
+        self.predict("grep gpg .")
+        prompt = "find files with the word gpg in them in current dir"
+        (self.d / "match.txt").write_text("using gpg")
+        (self.d / "other.txt").write_text("gpg2")
+        self.z.sendline(prompt)
+        self.z.expect_exact("Run /usr/bin/find")
+        self.z.expect_exact("n cancel")
+        self.assertNotIn("./match.txt", self.runline("n"))
+        self.z.sendline(prompt)
+        self.z.expect_exact("n cancel")
+        result = self.runline("y")
+        self.assertIn("./match.txt", result)
+        self.assertNotIn("./other.txt", result)
+        self.runline("zshart-config suggestions on")
+        self.start()
+        self.assertIn("suggestion only", self.runline(prompt))
+        self.runline("export ZSHART_SUGGESTIONS=off")
+        self.predict("ls > surprise")
+        self.assertIn("declined unsupported", self.runline("zzlist"))
+        self.assertFalse((self.d / "surprise").exists())
+
+    def test_disable_across_shells(self):
+        first = self.z
+        self.start()
+        second = self.z
+        self.runline("zshart-config disable")
+        self.z = first
+        self.runline("echo disabled-period")
+        self.assertIn("is not found", self.runline("where is missing"))
+        self.assertNotIn("disabled-period", self.runline("print -r -- $_za_history"))
+        self.z = second
+        self.runline("zshart-config enable")
+        self.z = first
+        self.predict("pwd")
+        self.runline("zzwhere")
+        self.assertNotIn("disabled-period", (self.d / "requests").read_text())
+
+    def test_fixed_search_preserves_names(self):
+        self.predict("grep word .")
+        (self.d / "list").touch()
+        self.assertIn("declined", self.runline("list files with the word foo here"))
+        (self.d / "foo").symlink_to("missing")
+        self.assertIn("declined", self.runline("zzfind files with the word foo here"))
+        self.assertIn("declined", self.runline("show files with the word foo here"))
+
+    def test_permission_repair(self):
+        folder = self.d / ".config/zshart"
+        folder.mkdir(mode=0o700, parents=True)
+        config = folder / "config.json"
+        config.write_text("{}")
+        config.chmod(0o644)
+        self.predict("pwd")
+        self.runline("zzwhere")
+        self.assertFalse((self.d / "requests").exists())
+        config.chmod(0o600)
+        self.assertIn("zshart →", self.runline("zzwhere"))

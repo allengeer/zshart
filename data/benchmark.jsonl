@@ -1,0 +1,1000 @@
+{"id": 776, "family": 31, "question": "print printable strings in sales.csv", "answers": ["strings sales.csv"]}
+{"id": 507, "family": 20, "question": "print the third line of manifest.txt", "answers": ["sed -n '3p' manifest.txt"]}
+{"id": 895, "family": 35, "question": "set permissions on test.sh to owner read and write only", "answers": ["chmod 600 test.sh"]}
+{"id": 922, "family": 36, "question": "delete jobs.log with confirmation", "answers": ["rm -i jobs.log"]}
+{"id": 33, "family": 1, "question": "print the last 12 lines from users.csv", "answers": ["tail -n 12 users.csv"]}
+{"id": 483, "family": 19, "question": "extract characters one through eight from each line of users.csv", "answers": ["cut -c1-8 users.csv"]}
+{"id": 85, "family": 3, "question": "count words in mail.log", "answers": ["wc -w mail.log"]}
+{"id": 750, "family": 30, "question": "hex dump access.log in canonical format", "answers": ["hexdump -C access.log"]}
+{"id": 354, "family": 14, "question": "ignore case when searching for warning in reports/daily.tsv", "answers": ["grep -i warning reports/daily.tsv"]}
+{"id": 523, "family": 20, "question": "print the third line of lib/app.js", "answers": ["sed -n '3p' lib/app.js"]}
+{"id": 184, "family": 7, "question": "reverse each line of inventory.tsv", "answers": ["rev inventory.tsv"]}
+{"id": 809, "family": 32, "question": "show long listing for inventory.tsv", "answers": ["ls -l inventory.tsv"]}
+{"id": 418, "family": 16, "question": "count lines matching INFO in config.ini", "answers": ["grep -c INFO config.ini"]}
+{"id": 615, "family": 24, "question": "identify file type of archive/old.txt", "answers": ["file archive/old.txt"]}
+{"id": 682, "family": 27, "question": "compute SHA256 digest of manifest.txt", "answers": ["sha256sum manifest.txt"]}
+{"id": 501, "family": 20, "question": "print the third line of sales.csv", "answers": ["sed -n '3p' sales.csv"]}
+{"id": 760, "family": 30, "question": "hex dump mail.log in canonical format", "answers": ["hexdump -C mail.log"]}
+{"id": 49, "family": 1, "question": "print the last 12 lines from history.txt", "answers": ["tail -n 12 history.txt"]}
+{"id": 732, "family": 29, "question": "base64 encode manifest.txt", "answers": ["base64 manifest.txt"]}
+{"id": 336, "family": 13, "question": "find lines containing ERROR in error.log", "answers": ["grep ERROR error.log"]}
+{"id": 450, "family": 18, "question": "print field two of comma separated access.log", "answers": ["cut -d, -f2 access.log"]}
+{"id": 790, "family": 31, "question": "print printable strings in archive/old.txt", "answers": ["strings archive/old.txt"]}
+{"id": 350, "family": 14, "question": "ignore case when searching for warning in access.log", "answers": ["grep -i warning access.log"]}
+{"id": 467, "family": 18, "question": "print field two of comma separated dataset.csv", "answers": ["cut -d, -f2 dataset.csv"]}
+{"id": 622, "family": 24, "question": "identify file type of jobs.log", "answers": ["file jobs.log"]}
+{"id": 476, "family": 19, "question": "extract characters one through eight from each line of sales.csv", "answers": ["cut -c1-8 sales.csv"]}
+{"id": 614, "family": 24, "question": "identify file type of metrics.csv", "answers": ["file metrics.csv"]}
+{"id": 554, "family": 22, "question": "replace all foo with bar in reports/daily.tsv on stdout", "answers": ["sed 's/foo/bar/g' reports/daily.tsv"]}
+{"id": 365, "family": 14, "question": "ignore case when searching for warning in archive/old.txt", "answers": ["grep -i warning archive/old.txt"]}
+{"id": 770, "family": 30, "question": "hex dump test.sh in canonical format", "answers": ["hexdump -C test.sh"]}
+{"id": 630, "family": 25, "question": "show disk space used by data.json in human readable units", "answers": ["du -h data.json"]}
+{"id": 940, "family": 37, "question": "move archive/old.txt into archive/", "answers": ["mv archive/old.txt archive/"]}
+{"id": 797, "family": 31, "question": "print printable strings in jobs.log", "answers": ["strings jobs.log"]}
+{"id": 496, "family": 19, "question": "extract characters one through eight from each line of sample.txt", "answers": ["cut -c1-8 sample.txt"]}
+{"id": 924, "family": 36, "question": "delete history.txt with confirmation", "answers": ["rm -i history.txt"]}
+{"id": 369, "family": 14, "question": "ignore case when searching for warning in README.md", "answers": ["grep -i warning README.md"]}
+{"id": 596, "family": 23, "question": "show detailed metadata for sample.txt", "answers": ["stat sample.txt"]}
+{"id": 720, "family": 28, "question": "compute MD5 checksum of test.sh", "answers": ["md5sum test.sh"]}
+{"id": 53, "family": 2, "question": "count lines in src/main.py", "answers": ["wc -l src/main.py"]}
+{"id": 426, "family": 17, "question": "show line numbers for matches of failed in sales.csv", "answers": ["grep -n failed sales.csv"]}
+{"id": 56, "family": 2, "question": "count lines in events.log", "answers": ["wc -l events.log"]}
+{"id": 264, "family": 10, "question": "sort and deduplicate metrics.csv", "answers": ["sort -u metrics.csv"]}
+{"id": 772, "family": 30, "question": "hex dump jobs.log in canonical format", "answers": ["hexdump -C jobs.log"]}
+{"id": 185, "family": 7, "question": "reverse each line of mail.log", "answers": ["rev mail.log"]}
+{"id": 466, "family": 18, "question": "print field two of comma separated input.dat", "answers": ["cut -d, -f2 input.dat"]}
+{"id": 789, "family": 31, "question": "print printable strings in metrics.csv", "answers": ["strings metrics.csv"]}
+{"id": 174, "family": 6, "question": "show history.txt backwards by line", "answers": ["tac history.txt"]}
+{"id": 150, "family": 6, "question": "show access.log backwards by line", "answers": ["tac access.log"]}
+{"id": 741, "family": 29, "question": "base64 encode input.dat", "answers": ["base64 input.dat"]}
+{"id": 113, "family": 4, "question": "count bytes in audit.log", "answers": ["wc -c audit.log"]}
+{"id": 428, "family": 17, "question": "show line numbers for matches of failed in src/main.py", "answers": ["grep -n failed src/main.py"]}
+{"id": 965, "family": 38, "question": "copy archive/old.txt preserving timestamps and permissions to backup/", "answers": ["cp -p archive/old.txt backup/"]}
+{"id": 18, "family": 0, "question": "show the first 7 lines of config.ini", "answers": ["head -n 7 config.ini"]}
+{"id": 189, "family": 7, "question": "reverse each line of metrics.csv", "answers": ["rev metrics.csv"]}
+{"id": 414, "family": 16, "question": "count lines matching INFO in metrics.csv", "answers": ["grep -c INFO metrics.csv"]}
+{"id": 589, "family": 23, "question": "show detailed metadata for metrics.csv", "answers": ["stat metrics.csv"]}
+{"id": 666, "family": 26, "question": "show filesystem capacity containing input.dat in readable units", "answers": ["df -h input.dat"]}
+{"id": 763, "family": 30, "question": "hex dump audit.log in canonical format", "answers": ["hexdump -C audit.log"]}
+{"id": 221, "family": 8, "question": "sort sample.txt numerically", "answers": ["sort -n sample.txt"]}
+{"id": 586, "family": 23, "question": "show detailed metadata for error.log", "answers": ["stat error.log"]}
+{"id": 581, "family": 23, "question": "show detailed metadata for events.log", "answers": ["stat events.log"]}
+{"id": 299, "family": 11, "question": "count consecutive duplicate lines in history.txt", "answers": ["uniq -c history.txt"]}
+{"id": 638, "family": 25, "question": "show disk space used by audit.log in human readable units", "answers": ["du -h audit.log"]}
+{"id": 386, "family": 15, "question": "exclude lines containing debug from error.log", "answers": ["grep -v debug error.log"]}
+{"id": 364, "family": 14, "question": "ignore case when searching for warning in metrics.csv", "answers": ["grep -i warning metrics.csv"]}
+{"id": 879, "family": 35, "question": "set permissions on reports/daily.tsv to owner read and write only", "answers": ["chmod 600 reports/daily.tsv"]}
+{"id": 334, "family": 13, "question": "find lines containing ERROR in inventory.tsv", "answers": ["grep ERROR inventory.tsv"]}
+{"id": 16, "family": 0, "question": "show the first 7 lines of input.dat", "answers": ["head -n 7 input.dat"]}
+{"id": 202, "family": 8, "question": "sort notes.txt numerically", "answers": ["sort -n notes.txt"]}
+{"id": 1, "family": 0, "question": "show the first 7 lines of sales.csv", "answers": ["head -n 7 sales.csv"]}
+{"id": 38, "family": 1, "question": "print the last 12 lines from audit.log", "answers": ["tail -n 12 audit.log"]}
+{"id": 290, "family": 11, "question": "count consecutive duplicate lines in archive/old.txt", "answers": ["uniq -c archive/old.txt"]}
+{"id": 493, "family": 19, "question": "extract characters one through eight from each line of config.ini", "answers": ["cut -c1-8 config.ini"]}
+{"id": 247, "family": 9, "question": "sort jobs.log in descending lexical order", "answers": ["sort -r jobs.log"]}
+{"id": 506, "family": 20, "question": "print the third line of events.log", "answers": ["sed -n '3p' events.log"]}
+{"id": 896, "family": 35, "question": "set permissions on sample.txt to owner read and write only", "answers": ["chmod 600 sample.txt"]}
+{"id": 713, "family": 28, "question": "compute MD5 checksum of audit.log", "answers": ["md5sum audit.log"]}
+{"id": 891, "family": 35, "question": "set permissions on input.dat to owner read and write only", "answers": ["chmod 600 input.dat"]}
+{"id": 76, "family": 3, "question": "count words in sales.csv", "answers": ["wc -w sales.csv"]}
+{"id": 911, "family": 36, "question": "delete error.log with confirmation", "answers": ["rm -i error.log"]}
+{"id": 792, "family": 31, "question": "print printable strings in dataset.csv", "answers": ["strings dataset.csv"]}
+{"id": 508, "family": 20, "question": "print the third line of users.csv", "answers": ["sed -n '3p' users.csv"]}
+{"id": 177, "family": 7, "question": "reverse each line of notes.txt", "answers": ["rev notes.txt"]}
+{"id": 842, "family": 33, "question": "show inode number of dataset.csv", "answers": ["ls -i dataset.csv"]}
+{"id": 200, "family": 8, "question": "sort access.log numerically", "answers": ["sort -n access.log"]}
+{"id": 765, "family": 30, "question": "hex dump archive/old.txt in canonical format", "answers": ["hexdump -C archive/old.txt"]}
+{"id": 909, "family": 36, "question": "delete inventory.tsv with confirmation", "answers": ["rm -i inventory.tsv"]}
+{"id": 293, "family": 11, "question": "count consecutive duplicate lines in config.ini", "answers": ["uniq -c config.ini"]}
+{"id": 538, "family": 21, "question": "print first whitespace separated column of audit.log", "answers": ["awk '{print $1}' audit.log"]}
+{"id": 24, "family": 0, "question": "show the first 7 lines of history.txt", "answers": ["head -n 7 history.txt"]}
+{"id": 694, "family": 27, "question": "compute SHA256 digest of README.md", "answers": ["sha256sum README.md"]}
+{"id": 210, "family": 8, "question": "sort mail.log numerically", "answers": ["sort -n mail.log"]}
+{"id": 424, "family": 16, "question": "count lines matching INFO in history.txt", "answers": ["grep -c INFO history.txt"]}
+{"id": 528, "family": 21, "question": "print first whitespace separated column of src/main.py", "answers": ["awk '{print $1}' src/main.py"]}
+{"id": 34, "family": 1, "question": "print the last 12 lines from inventory.tsv", "answers": ["tail -n 12 inventory.tsv"]}
+{"id": 928, "family": 37, "question": "move src/main.py into archive/", "answers": ["mv src/main.py archive/"]}
+{"id": 398, "family": 15, "question": "exclude lines containing debug from lib/app.js", "answers": ["grep -v debug lib/app.js"]}
+{"id": 607, "family": 24, "question": "identify file type of manifest.txt", "answers": ["file manifest.txt"]}
+{"id": 298, "family": 11, "question": "count consecutive duplicate lines in lib/app.js", "answers": ["uniq -c lib/app.js"]}
+{"id": 848, "family": 33, "question": "show inode number of lib/app.js", "answers": ["ls -i lib/app.js"]}
+{"id": 668, "family": 26, "question": "show filesystem capacity containing config.ini in readable units", "answers": ["df -h config.ini"]}
+{"id": 282, "family": 11, "question": "count consecutive duplicate lines in manifest.txt", "answers": ["uniq -c manifest.txt"]}
+{"id": 939, "family": 37, "question": "move metrics.csv into archive/", "answers": ["mv metrics.csv archive/"]}
+{"id": 944, "family": 37, "question": "move README.md into archive/", "answers": ["mv README.md archive/"]}
+{"id": 606, "family": 24, "question": "identify file type of events.log", "answers": ["file events.log"]}
+{"id": 959, "family": 38, "question": "copy inventory.tsv preserving timestamps and permissions to backup/", "answers": ["cp -p inventory.tsv backup/"]}
+{"id": 934, "family": 37, "question": "move inventory.tsv into archive/", "answers": ["mv inventory.tsv archive/"]}
+{"id": 731, "family": 29, "question": "base64 encode events.log", "answers": ["base64 events.log"]}
+{"id": 287, "family": 11, "question": "count consecutive duplicate lines in output.txt", "answers": ["uniq -c output.txt"]}
+{"id": 527, "family": 21, "question": "print first whitespace separated column of notes.txt", "answers": ["awk '{print $1}' notes.txt"]}
+{"id": 807, "family": 32, "question": "show long listing for manifest.txt", "answers": ["ls -l manifest.txt"]}
+{"id": 229, "family": 9, "question": "sort reports/daily.tsv in descending lexical order", "answers": ["sort -r reports/daily.tsv"]}
+{"id": 436, "family": 17, "question": "show line numbers for matches of failed in error.log", "answers": ["grep -n failed error.log"]}
+{"id": 28, "family": 1, "question": "print the last 12 lines from src/main.py", "answers": ["tail -n 12 src/main.py"]}
+{"id": 374, "family": 14, "question": "ignore case when searching for warning in history.txt", "answers": ["grep -i warning history.txt"]}
+{"id": 819, "family": 32, "question": "show long listing for README.md", "answers": ["ls -l README.md"]}
+{"id": 316, "family": 12, "question": "show only adjacent repeated lines once in input.dat", "answers": ["uniq -d input.dat"]}
+{"id": 560, "family": 22, "question": "replace all foo with bar in mail.log on stdout", "answers": ["sed 's/foo/bar/g' mail.log"]}
+{"id": 241, "family": 9, "question": "sort input.dat in descending lexical order", "answers": ["sort -r input.dat"]}
+{"id": 149, "family": 5, "question": "display history.txt with line numbers", "answers": ["cat -n history.txt"]}
+{"id": 516, "family": 20, "question": "print the third line of input.dat", "answers": ["sed -n '3p' input.dat"]}
+{"id": 417, "family": 16, "question": "count lines matching INFO in dataset.csv", "answers": ["grep -c INFO dataset.csv"]}
+{"id": 660, "family": 26, "question": "show filesystem capacity containing mail.log in readable units", "answers": ["df -h mail.log"]}
+{"id": 198, "family": 7, "question": "reverse each line of lib/app.js", "answers": ["rev lib/app.js"]}
+{"id": 585, "family": 23, "question": "show detailed metadata for mail.log", "answers": ["stat mail.log"]}
+{"id": 325, "family": 13, "question": "find lines containing ERROR in access.log", "answers": ["grep ERROR access.log"]}
+{"id": 823, "family": 32, "question": "show long listing for lib/app.js", "answers": ["ls -l lib/app.js"]}
+{"id": 702, "family": 28, "question": "compute MD5 checksum of notes.txt", "answers": ["md5sum notes.txt"]}
+{"id": 949, "family": 37, "question": "move history.txt into archive/", "answers": ["mv history.txt archive/"]}
+{"id": 515, "family": 20, "question": "print the third line of archive/old.txt", "answers": ["sed -n '3p' archive/old.txt"]}
+{"id": 864, "family": 34, "question": "make metrics.csv executable by owner", "answers": ["chmod u+x metrics.csv"]}
+{"id": 836, "family": 33, "question": "show inode number of error.log", "answers": ["ls -i error.log"]}
+{"id": 877, "family": 35, "question": "set permissions on notes.txt to owner read and write only", "answers": ["chmod 600 notes.txt"]}
+{"id": 359, "family": 14, "question": "ignore case when searching for warning in inventory.tsv", "answers": ["grep -i warning inventory.tsv"]}
+{"id": 594, "family": 23, "question": "show detailed metadata for README.md", "answers": ["stat README.md"]}
+{"id": 788, "family": 31, "question": "print printable strings in audit.log", "answers": ["strings audit.log"]}
+{"id": 188, "family": 7, "question": "reverse each line of audit.log", "answers": ["rev audit.log"]}
+{"id": 66, "family": 2, "question": "count lines in input.dat", "answers": ["wc -l input.dat"]}
+{"id": 355, "family": 14, "question": "ignore case when searching for warning in data.json", "answers": ["grep -i warning data.json"]}
+{"id": 799, "family": 31, "question": "print printable strings in history.txt", "answers": ["strings history.txt"]}
+{"id": 902, "family": 36, "question": "delete notes.txt with confirmation", "answers": ["rm -i notes.txt"]}
+{"id": 920, "family": 36, "question": "delete test.sh with confirmation", "answers": ["rm -i test.sh"]}
+{"id": 942, "family": 37, "question": "move dataset.csv into archive/", "answers": ["mv dataset.csv archive/"]}
+{"id": 330, "family": 13, "question": "find lines containing ERROR in data.json", "answers": ["grep ERROR data.json"]}
+{"id": 727, "family": 29, "question": "base64 encode notes.txt", "answers": ["base64 notes.txt"]}
+{"id": 396, "family": 15, "question": "exclude lines containing debug from sample.txt", "answers": ["grep -v debug sample.txt"]}
+{"id": 463, "family": 18, "question": "print field two of comma separated audit.log", "answers": ["cut -d, -f2 audit.log"]}
+{"id": 393, "family": 15, "question": "exclude lines containing debug from config.ini", "answers": ["grep -v debug config.ini"]}
+{"id": 311, "family": 12, "question": "show only adjacent repeated lines once in error.log", "answers": ["uniq -d error.log"]}
+{"id": 680, "family": 27, "question": "compute SHA256 digest of data.json", "answers": ["sha256sum data.json"]}
+{"id": 744, "family": 29, "question": "base64 encode README.md", "answers": ["base64 README.md"]}
+{"id": 921, "family": 36, "question": "delete sample.txt with confirmation", "answers": ["rm -i sample.txt"]}
+{"id": 461, "family": 18, "question": "print field two of comma separated error.log", "answers": ["cut -d, -f2 error.log"]}
+{"id": 522, "family": 20, "question": "print the third line of jobs.log", "answers": ["sed -n '3p' jobs.log"]}
+{"id": 631, "family": 25, "question": "show disk space used by events.log in human readable units", "answers": ["du -h events.log"]}
+{"id": 490, "family": 19, "question": "extract characters one through eight from each line of archive/old.txt", "answers": ["cut -c1-8 archive/old.txt"]}
+{"id": 195, "family": 7, "question": "reverse each line of test.sh", "answers": ["rev test.sh"]}
+{"id": 256, "family": 10, "question": "sort and deduplicate events.log", "answers": ["sort -u events.log"]}
+{"id": 693, "family": 27, "question": "compute SHA256 digest of config.ini", "answers": ["sha256sum config.ini"]}
+{"id": 740, "family": 29, "question": "base64 encode archive/old.txt", "answers": ["base64 archive/old.txt"]}
+{"id": 577, "family": 23, "question": "show detailed metadata for notes.txt", "answers": ["stat notes.txt"]}
+{"id": 157, "family": 6, "question": "show manifest.txt backwards by line", "answers": ["tac manifest.txt"]}
+{"id": 612, "family": 24, "question": "identify file type of output.txt", "answers": ["file output.txt"]}
+{"id": 392, "family": 15, "question": "exclude lines containing debug from dataset.csv", "answers": ["grep -v debug dataset.csv"]}
+{"id": 969, "family": 38, "question": "copy README.md preserving timestamps and permissions to backup/", "answers": ["cp -p README.md backup/"]}
+{"id": 688, "family": 27, "question": "compute SHA256 digest of audit.log", "answers": ["sha256sum audit.log"]}
+{"id": 361, "family": 14, "question": "ignore case when searching for warning in error.log", "answers": ["grep -i warning error.log"]}
+{"id": 816, "family": 32, "question": "show long listing for input.dat", "answers": ["ls -l input.dat"]}
+{"id": 401, "family": 16, "question": "count lines matching INFO in sales.csv", "answers": ["grep -c INFO sales.csv"]}
+{"id": 92, "family": 3, "question": "count words in dataset.csv", "answers": ["wc -w dataset.csv"]}
+{"id": 917, "family": 36, "question": "delete dataset.csv with confirmation", "answers": ["rm -i dataset.csv"]}
+{"id": 489, "family": 19, "question": "extract characters one through eight from each line of metrics.csv", "answers": ["cut -c1-8 metrics.csv"]}
+{"id": 451, "family": 18, "question": "print field two of comma separated sales.csv", "answers": ["cut -d, -f2 sales.csv"]}
+{"id": 251, "family": 10, "question": "sort and deduplicate sales.csv", "answers": ["sort -u sales.csv"]}
+{"id": 653, "family": 26, "question": "show filesystem capacity containing src/main.py in readable units", "answers": ["df -h src/main.py"]}
+{"id": 769, "family": 30, "question": "hex dump README.md in canonical format", "answers": ["hexdump -C README.md"]}
+{"id": 670, "family": 26, "question": "show filesystem capacity containing test.sh in readable units", "answers": ["df -h test.sh"]}
+{"id": 129, "family": 5, "question": "display reports/daily.tsv with line numbers", "answers": ["cat -n reports/daily.tsv"]}
+{"id": 637, "family": 25, "question": "show disk space used by output.txt in human readable units", "answers": ["du -h output.txt"]}
+{"id": 991, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing input.dat", "answers": ["tar -czf out.tar.gz input.dat"]}
+{"id": 342, "family": 13, "question": "find lines containing ERROR in dataset.csv", "answers": ["grep ERROR dataset.csv"]}
+{"id": 308, "family": 12, "question": "show only adjacent repeated lines once in users.csv", "answers": ["uniq -d users.csv"]}
+{"id": 136, "family": 5, "question": "display error.log with line numbers", "answers": ["cat -n error.log"]}
+{"id": 88, "family": 3, "question": "count words in audit.log", "answers": ["wc -w audit.log"]}
+{"id": 327, "family": 13, "question": "find lines containing ERROR in notes.txt", "answers": ["grep ERROR notes.txt"]}
+{"id": 475, "family": 19, "question": "extract characters one through eight from each line of access.log", "answers": ["cut -c1-8 access.log"]}
+{"id": 981, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing events.log", "answers": ["tar -czf out.tar.gz events.log"]}
+{"id": 850, "family": 34, "question": "make access.log executable by owner", "answers": ["chmod u+x access.log"]}
+{"id": 892, "family": 35, "question": "set permissions on dataset.csv to owner read and write only", "answers": ["chmod 600 dataset.csv"]}
+{"id": 375, "family": 15, "question": "exclude lines containing debug from access.log", "answers": ["grep -v debug access.log"]}
+{"id": 178, "family": 7, "question": "reverse each line of src/main.py", "answers": ["rev src/main.py"]}
+{"id": 26, "family": 1, "question": "print the last 12 lines from sales.csv", "answers": ["tail -n 12 sales.csv"]}
+{"id": 349, "family": 13, "question": "find lines containing ERROR in history.txt", "answers": ["grep ERROR history.txt"]}
+{"id": 499, "family": 19, "question": "extract characters one through eight from each line of history.txt", "answers": ["cut -c1-8 history.txt"]}
+{"id": 474, "family": 18, "question": "print field two of comma separated history.txt", "answers": ["cut -d, -f2 history.txt"]}
+{"id": 617, "family": 24, "question": "identify file type of dataset.csv", "answers": ["file dataset.csv"]}
+{"id": 697, "family": 27, "question": "compute SHA256 digest of jobs.log", "answers": ["sha256sum jobs.log"]}
+{"id": 50, "family": 2, "question": "count lines in access.log", "answers": ["wc -l access.log"]}
+{"id": 211, "family": 8, "question": "sort error.log numerically", "answers": ["sort -n error.log"]}
+{"id": 381, "family": 15, "question": "exclude lines containing debug from events.log", "answers": ["grep -v debug events.log"]}
+{"id": 883, "family": 35, "question": "set permissions on users.csv to owner read and write only", "answers": ["chmod 600 users.csv"]}
+{"id": 173, "family": 6, "question": "show lib/app.js backwards by line", "answers": ["tac lib/app.js"]}
+{"id": 147, "family": 5, "question": "display jobs.log with line numbers", "answers": ["cat -n jobs.log"]}
+{"id": 419, "family": 16, "question": "count lines matching INFO in README.md", "answers": ["grep -c INFO README.md"]}
+{"id": 961, "family": 38, "question": "copy error.log preserving timestamps and permissions to backup/", "answers": ["cp -p error.log backup/"]}
+{"id": 148, "family": 5, "question": "display lib/app.js with line numbers", "answers": ["cat -n lib/app.js"]}
+{"id": 975, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing access.log", "answers": ["tar -czf out.tar.gz access.log"]}
+{"id": 79, "family": 3, "question": "count words in reports/daily.tsv", "answers": ["wc -w reports/daily.tsv"]}
+{"id": 775, "family": 31, "question": "print printable strings in access.log", "answers": ["strings access.log"]}
+{"id": 302, "family": 12, "question": "show only adjacent repeated lines once in notes.txt", "answers": ["uniq -d notes.txt"]}
+{"id": 995, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing test.sh", "answers": ["tar -czf out.tar.gz test.sh"]}
+{"id": 525, "family": 21, "question": "print first whitespace separated column of access.log", "answers": ["awk '{print $1}' access.log"]}
+{"id": 774, "family": 30, "question": "hex dump history.txt in canonical format", "answers": ["hexdump -C history.txt"]}
+{"id": 231, "family": 9, "question": "sort events.log in descending lexical order", "answers": ["sort -r events.log"]}
+{"id": 625, "family": 25, "question": "show disk space used by access.log in human readable units", "answers": ["du -h access.log"]}
+{"id": 800, "family": 32, "question": "show long listing for access.log", "answers": ["ls -l access.log"]}
+{"id": 561, "family": 22, "question": "replace all foo with bar in error.log on stdout", "answers": ["sed 's/foo/bar/g' error.log"]}
+{"id": 509, "family": 20, "question": "print the third line of inventory.tsv", "answers": ["sed -n '3p' inventory.tsv"]}
+{"id": 840, "family": 33, "question": "show inode number of archive/old.txt", "answers": ["ls -i archive/old.txt"]}
+{"id": 494, "family": 19, "question": "extract characters one through eight from each line of README.md", "answers": ["cut -c1-8 README.md"]}
+{"id": 119, "family": 4, "question": "count bytes in README.md", "answers": ["wc -c README.md"]}
+{"id": 477, "family": 19, "question": "extract characters one through eight from each line of notes.txt", "answers": ["cut -c1-8 notes.txt"]}
+{"id": 144, "family": 5, "question": "display README.md with line numbers", "answers": ["cat -n README.md"]}
+{"id": 29, "family": 1, "question": "print the last 12 lines from reports/daily.tsv", "answers": ["tail -n 12 reports/daily.tsv"]}
+{"id": 910, "family": 36, "question": "delete mail.log with confirmation", "answers": ["rm -i mail.log"]}
+{"id": 121, "family": 4, "question": "count bytes in sample.txt", "answers": ["wc -c sample.txt"]}
+{"id": 605, "family": 24, "question": "identify file type of data.json", "answers": ["file data.json"]}
+{"id": 61, "family": 2, "question": "count lines in error.log", "answers": ["wc -l error.log"]}
+{"id": 871, "family": 34, "question": "make sample.txt executable by owner", "answers": ["chmod u+x sample.txt"]}
+{"id": 572, "family": 22, "question": "replace all foo with bar in jobs.log on stdout", "answers": ["sed 's/foo/bar/g' jobs.log"]}
+{"id": 5, "family": 0, "question": "show the first 7 lines of data.json", "answers": ["head -n 7 data.json"]}
+{"id": 926, "family": 37, "question": "move sales.csv into archive/", "answers": ["mv sales.csv archive/"]}
+{"id": 639, "family": 25, "question": "show disk space used by metrics.csv in human readable units", "answers": ["du -h metrics.csv"]}
+{"id": 439, "family": 17, "question": "show line numbers for matches of failed in metrics.csv", "answers": ["grep -n failed metrics.csv"]}
+{"id": 729, "family": 29, "question": "base64 encode reports/daily.tsv", "answers": ["base64 reports/daily.tsv"]}
+{"id": 193, "family": 7, "question": "reverse each line of config.ini", "answers": ["rev config.ini"]}
+{"id": 752, "family": 30, "question": "hex dump notes.txt in canonical format", "answers": ["hexdump -C notes.txt"]}
+{"id": 626, "family": 25, "question": "show disk space used by sales.csv in human readable units", "answers": ["du -h sales.csv"]}
+{"id": 571, "family": 22, "question": "replace all foo with bar in sample.txt on stdout", "answers": ["sed 's/foo/bar/g' sample.txt"]}
+{"id": 17, "family": 0, "question": "show the first 7 lines of dataset.csv", "answers": ["head -n 7 dataset.csv"]}
+{"id": 742, "family": 29, "question": "base64 encode dataset.csv", "answers": ["base64 dataset.csv"]}
+{"id": 914, "family": 36, "question": "delete metrics.csv with confirmation", "answers": ["rm -i metrics.csv"]}
+{"id": 510, "family": 20, "question": "print the third line of mail.log", "answers": ["sed -n '3p' mail.log"]}
+{"id": 573, "family": 22, "question": "replace all foo with bar in lib/app.js on stdout", "answers": ["sed 's/foo/bar/g' lib/app.js"]}
+{"id": 138, "family": 5, "question": "display audit.log with line numbers", "answers": ["cat -n audit.log"]}
+{"id": 191, "family": 7, "question": "reverse each line of input.dat", "answers": ["rev input.dat"]}
+{"id": 4, "family": 0, "question": "show the first 7 lines of reports/daily.tsv", "answers": ["head -n 7 reports/daily.tsv"]}
+{"id": 443, "family": 17, "question": "show line numbers for matches of failed in config.ini", "answers": ["grep -n failed config.ini"]}
+{"id": 20, "family": 0, "question": "show the first 7 lines of test.sh", "answers": ["head -n 7 test.sh"]}
+{"id": 213, "family": 8, "question": "sort audit.log numerically", "answers": ["sort -n audit.log"]}
+{"id": 64, "family": 2, "question": "count lines in metrics.csv", "answers": ["wc -l metrics.csv"]}
+{"id": 411, "family": 16, "question": "count lines matching INFO in error.log", "answers": ["grep -c INFO error.log"]}
+{"id": 301, "family": 12, "question": "show only adjacent repeated lines once in sales.csv", "answers": ["uniq -d sales.csv"]}
+{"id": 333, "family": 13, "question": "find lines containing ERROR in users.csv", "answers": ["grep ERROR users.csv"]}
+{"id": 192, "family": 7, "question": "reverse each line of dataset.csv", "answers": ["rev dataset.csv"]}
+{"id": 664, "family": 26, "question": "show filesystem capacity containing metrics.csv in readable units", "answers": ["df -h metrics.csv"]}
+{"id": 262, "family": 10, "question": "sort and deduplicate output.txt", "answers": ["sort -u output.txt"]}
+{"id": 647, "family": 25, "question": "show disk space used by jobs.log in human readable units", "answers": ["du -h jobs.log"]}
+{"id": 810, "family": 32, "question": "show long listing for mail.log", "answers": ["ls -l mail.log"]}
+{"id": 232, "family": 9, "question": "sort manifest.txt in descending lexical order", "answers": ["sort -r manifest.txt"]}
+{"id": 795, "family": 31, "question": "print printable strings in test.sh", "answers": ["strings test.sh"]}
+{"id": 681, "family": 27, "question": "compute SHA256 digest of events.log", "answers": ["sha256sum events.log"]}
+{"id": 804, "family": 32, "question": "show long listing for reports/daily.tsv", "answers": ["ls -l reports/daily.tsv"]}
+{"id": 482, "family": 19, "question": "extract characters one through eight from each line of manifest.txt", "answers": ["cut -c1-8 manifest.txt"]}
+{"id": 360, "family": 14, "question": "ignore case when searching for warning in mail.log", "answers": ["grep -i warning mail.log"]}
+{"id": 838, "family": 33, "question": "show inode number of audit.log", "answers": ["ls -i audit.log"]}
+{"id": 236, "family": 9, "question": "sort error.log in descending lexical order", "answers": ["sort -r error.log"]}
+{"id": 627, "family": 25, "question": "show disk space used by notes.txt in human readable units", "answers": ["du -h notes.txt"]}
+{"id": 957, "family": 38, "question": "copy manifest.txt preserving timestamps and permissions to backup/", "answers": ["cp -p manifest.txt backup/"]}
+{"id": 582, "family": 23, "question": "show detailed metadata for manifest.txt", "answers": ["stat manifest.txt"]}
+{"id": 272, "family": 10, "question": "sort and deduplicate jobs.log", "answers": ["sort -u jobs.log"]}
+{"id": 201, "family": 8, "question": "sort sales.csv numerically", "answers": ["sort -n sales.csv"]}
+{"id": 13, "family": 0, "question": "show the first 7 lines of audit.log", "answers": ["head -n 7 audit.log"]}
+{"id": 427, "family": 17, "question": "show line numbers for matches of failed in notes.txt", "answers": ["grep -n failed notes.txt"]}
+{"id": 239, "family": 9, "question": "sort metrics.csv in descending lexical order", "answers": ["sort -r metrics.csv"]}
+{"id": 84, "family": 3, "question": "count words in inventory.tsv", "answers": ["wc -w inventory.tsv"]}
+{"id": 532, "family": 21, "question": "print first whitespace separated column of manifest.txt", "answers": ["awk '{print $1}' manifest.txt"]}
+{"id": 172, "family": 6, "question": "show jobs.log backwards by line", "answers": ["tac jobs.log"]}
+{"id": 289, "family": 11, "question": "count consecutive duplicate lines in metrics.csv", "answers": ["uniq -c metrics.csv"]}
+{"id": 485, "family": 19, "question": "extract characters one through eight from each line of mail.log", "answers": ["cut -c1-8 mail.log"]}
+{"id": 329, "family": 13, "question": "find lines containing ERROR in reports/daily.tsv", "answers": ["grep ERROR reports/daily.tsv"]}
+{"id": 683, "family": 27, "question": "compute SHA256 digest of users.csv", "answers": ["sha256sum users.csv"]}
+{"id": 318, "family": 12, "question": "show only adjacent repeated lines once in config.ini", "answers": ["uniq -d config.ini"]}
+{"id": 454, "family": 18, "question": "print field two of comma separated reports/daily.tsv", "answers": ["cut -d, -f2 reports/daily.tsv"]}
+{"id": 249, "family": 9, "question": "sort history.txt in descending lexical order", "answers": ["sort -r history.txt"]}
+{"id": 846, "family": 33, "question": "show inode number of sample.txt", "answers": ["ls -i sample.txt"]}
+{"id": 279, "family": 11, "question": "count consecutive duplicate lines in reports/daily.tsv", "answers": ["uniq -c reports/daily.tsv"]}
+{"id": 455, "family": 18, "question": "print field two of comma separated data.json", "answers": ["cut -d, -f2 data.json"]}
+{"id": 901, "family": 36, "question": "delete sales.csv with confirmation", "answers": ["rm -i sales.csv"]}
+{"id": 761, "family": 30, "question": "hex dump error.log in canonical format", "answers": ["hexdump -C error.log"]}
+{"id": 547, "family": 21, "question": "print first whitespace separated column of jobs.log", "answers": ["awk '{print $1}' jobs.log"]}
+{"id": 180, "family": 7, "question": "reverse each line of data.json", "answers": ["rev data.json"]}
+{"id": 557, "family": 22, "question": "replace all foo with bar in manifest.txt on stdout", "answers": ["sed 's/foo/bar/g' manifest.txt"]}
+{"id": 628, "family": 25, "question": "show disk space used by src/main.py in human readable units", "answers": ["du -h src/main.py"]}
+{"id": 423, "family": 16, "question": "count lines matching INFO in lib/app.js", "answers": ["grep -c INFO lib/app.js"]}
+{"id": 843, "family": 33, "question": "show inode number of config.ini", "answers": ["ls -i config.ini"]}
+{"id": 10, "family": 0, "question": "show the first 7 lines of mail.log", "answers": ["head -n 7 mail.log"]}
+{"id": 199, "family": 7, "question": "reverse each line of history.txt", "answers": ["rev history.txt"]}
+{"id": 425, "family": 17, "question": "show line numbers for matches of failed in access.log", "answers": ["grep -n failed access.log"]}
+{"id": 534, "family": 21, "question": "print first whitespace separated column of inventory.tsv", "answers": ["awk '{print $1}' inventory.tsv"]}
+{"id": 31, "family": 1, "question": "print the last 12 lines from events.log", "answers": ["tail -n 12 events.log"]}
+{"id": 579, "family": 23, "question": "show detailed metadata for reports/daily.tsv", "answers": ["stat reports/daily.tsv"]}
+{"id": 404, "family": 16, "question": "count lines matching INFO in reports/daily.tsv", "answers": ["grep -c INFO reports/daily.tsv"]}
+{"id": 277, "family": 11, "question": "count consecutive duplicate lines in notes.txt", "answers": ["uniq -c notes.txt"]}
+{"id": 444, "family": 17, "question": "show line numbers for matches of failed in README.md", "answers": ["grep -n failed README.md"]}
+{"id": 771, "family": 30, "question": "hex dump sample.txt in canonical format", "answers": ["hexdump -C sample.txt"]}
+{"id": 372, "family": 14, "question": "ignore case when searching for warning in jobs.log", "answers": ["grep -i warning jobs.log"]}
+{"id": 722, "family": 28, "question": "compute MD5 checksum of jobs.log", "answers": ["md5sum jobs.log"]}
+{"id": 400, "family": 16, "question": "count lines matching INFO in access.log", "answers": ["grep -c INFO access.log"]}
+{"id": 78, "family": 3, "question": "count words in src/main.py", "answers": ["wc -w src/main.py"]}
+{"id": 537, "family": 21, "question": "print first whitespace separated column of output.txt", "answers": ["awk '{print $1}' output.txt"]}
+{"id": 575, "family": 23, "question": "show detailed metadata for access.log", "answers": ["stat access.log"]}
+{"id": 548, "family": 21, "question": "print first whitespace separated column of lib/app.js", "answers": ["awk '{print $1}' lib/app.js"]}
+{"id": 710, "family": 28, "question": "compute MD5 checksum of mail.log", "answers": ["md5sum mail.log"]}
+{"id": 41, "family": 1, "question": "print the last 12 lines from input.dat", "answers": ["tail -n 12 input.dat"]}
+{"id": 885, "family": 35, "question": "set permissions on mail.log to owner read and write only", "answers": ["chmod 600 mail.log"]}
+{"id": 632, "family": 25, "question": "show disk space used by manifest.txt in human readable units", "answers": ["du -h manifest.txt"]}
+{"id": 858, "family": 34, "question": "make users.csv executable by owner", "answers": ["chmod u+x users.csv"]}
+{"id": 139, "family": 5, "question": "display metrics.csv with line numbers", "answers": ["cat -n metrics.csv"]}
+{"id": 385, "family": 15, "question": "exclude lines containing debug from mail.log", "answers": ["grep -v debug mail.log"]}
+{"id": 456, "family": 18, "question": "print field two of comma separated events.log", "answers": ["cut -d, -f2 events.log"]}
+{"id": 932, "family": 37, "question": "move manifest.txt into archive/", "answers": ["mv manifest.txt archive/"]}
+{"id": 813, "family": 32, "question": "show long listing for audit.log", "answers": ["ls -l audit.log"]}
+{"id": 140, "family": 5, "question": "display archive/old.txt with line numbers", "answers": ["cat -n archive/old.txt"]}
+{"id": 624, "family": 24, "question": "identify file type of history.txt", "answers": ["file history.txt"]}
+{"id": 320, "family": 12, "question": "show only adjacent repeated lines once in test.sh", "answers": ["uniq -d test.sh"]}
+{"id": 708, "family": 28, "question": "compute MD5 checksum of users.csv", "answers": ["md5sum users.csv"]}
+{"id": 457, "family": 18, "question": "print field two of comma separated manifest.txt", "answers": ["cut -d, -f2 manifest.txt"]}
+{"id": 873, "family": 34, "question": "make lib/app.js executable by owner", "answers": ["chmod u+x lib/app.js"]}
+{"id": 326, "family": 13, "question": "find lines containing ERROR in sales.csv", "answers": ["grep ERROR sales.csv"]}
+{"id": 126, "family": 5, "question": "display sales.csv with line numbers", "answers": ["cat -n sales.csv"]}
+{"id": 132, "family": 5, "question": "display manifest.txt with line numbers", "answers": ["cat -n manifest.txt"]}
+{"id": 817, "family": 32, "question": "show long listing for dataset.csv", "answers": ["ls -l dataset.csv"]}
+{"id": 397, "family": 15, "question": "exclude lines containing debug from jobs.log", "answers": ["grep -v debug jobs.log"]}
+{"id": 915, "family": 36, "question": "delete archive/old.txt with confirmation", "answers": ["rm -i archive/old.txt"]}
+{"id": 993, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing config.ini", "answers": ["tar -czf out.tar.gz config.ini"]}
+{"id": 415, "family": 16, "question": "count lines matching INFO in archive/old.txt", "answers": ["grep -c INFO archive/old.txt"]}
+{"id": 595, "family": 23, "question": "show detailed metadata for test.sh", "answers": ["stat test.sh"]}
+{"id": 258, "family": 10, "question": "sort and deduplicate users.csv", "answers": ["sort -u users.csv"]}
+{"id": 313, "family": 12, "question": "show only adjacent repeated lines once in audit.log", "answers": ["uniq -d audit.log"]}
+{"id": 409, "family": 16, "question": "count lines matching INFO in inventory.tsv", "answers": ["grep -c INFO inventory.tsv"]}
+{"id": 162, "family": 6, "question": "show output.txt backwards by line", "answers": ["tac output.txt"]}
+{"id": 304, "family": 12, "question": "show only adjacent repeated lines once in reports/daily.tsv", "answers": ["uniq -d reports/daily.tsv"]}
+{"id": 286, "family": 11, "question": "count consecutive duplicate lines in error.log", "answers": ["uniq -c error.log"]}
+{"id": 644, "family": 25, "question": "show disk space used by README.md in human readable units", "answers": ["du -h README.md"]}
+{"id": 635, "family": 25, "question": "show disk space used by mail.log in human readable units", "answers": ["du -h mail.log"]}
+{"id": 353, "family": 14, "question": "ignore case when searching for warning in src/main.py", "answers": ["grep -i warning src/main.py"]}
+{"id": 68, "family": 2, "question": "count lines in config.ini", "answers": ["wc -l config.ini"]}
+{"id": 678, "family": 27, "question": "compute SHA256 digest of src/main.py", "answers": ["sha256sum src/main.py"]}
+{"id": 833, "family": 33, "question": "show inode number of users.csv", "answers": ["ls -i users.csv"]}
+{"id": 935, "family": 37, "question": "move mail.log into archive/", "answers": ["mv mail.log archive/"]}
+{"id": 679, "family": 27, "question": "compute SHA256 digest of reports/daily.tsv", "answers": ["sha256sum reports/daily.tsv"]}
+{"id": 719, "family": 28, "question": "compute MD5 checksum of README.md", "answers": ["md5sum README.md"]}
+{"id": 237, "family": 9, "question": "sort output.txt in descending lexical order", "answers": ["sort -r output.txt"]}
+{"id": 265, "family": 10, "question": "sort and deduplicate archive/old.txt", "answers": ["sort -u archive/old.txt"]}
+{"id": 90, "family": 3, "question": "count words in archive/old.txt", "answers": ["wc -w archive/old.txt"]}
+{"id": 835, "family": 33, "question": "show inode number of mail.log", "answers": ["ls -i mail.log"]}
+{"id": 862, "family": 34, "question": "make output.txt executable by owner", "answers": ["chmod u+x output.txt"]}
+{"id": 54, "family": 2, "question": "count lines in reports/daily.tsv", "answers": ["wc -l reports/daily.tsv"]}
+{"id": 657, "family": 26, "question": "show filesystem capacity containing manifest.txt in readable units", "answers": ["df -h manifest.txt"]}
+{"id": 943, "family": 37, "question": "move config.ini into archive/", "answers": ["mv config.ini archive/"]}
+{"id": 406, "family": 16, "question": "count lines matching INFO in events.log", "answers": ["grep -c INFO events.log"]}
+{"id": 380, "family": 15, "question": "exclude lines containing debug from data.json", "answers": ["grep -v debug data.json"]}
+{"id": 124, "family": 4, "question": "count bytes in history.txt", "answers": ["wc -c history.txt"]}
+{"id": 491, "family": 19, "question": "extract characters one through eight from each line of input.dat", "answers": ["cut -c1-8 input.dat"]}
+{"id": 802, "family": 32, "question": "show long listing for notes.txt", "answers": ["ls -l notes.txt"]}
+{"id": 900, "family": 36, "question": "delete access.log with confirmation", "answers": ["rm -i access.log"]}
+{"id": 430, "family": 17, "question": "show line numbers for matches of failed in data.json", "answers": ["grep -n failed data.json"]}
+{"id": 945, "family": 37, "question": "move test.sh into archive/", "answers": ["mv test.sh archive/"]}
+{"id": 703, "family": 28, "question": "compute MD5 checksum of src/main.py", "answers": ["md5sum src/main.py"]}
+{"id": 294, "family": 11, "question": "count consecutive duplicate lines in README.md", "answers": ["uniq -c README.md"]}
+{"id": 878, "family": 35, "question": "set permissions on src/main.py to owner read and write only", "answers": ["chmod 600 src/main.py"]}
+{"id": 212, "family": 8, "question": "sort output.txt numerically", "answers": ["sort -n output.txt"]}
+{"id": 918, "family": 36, "question": "delete config.ini with confirmation", "answers": ["rm -i config.ini"]}
+{"id": 37, "family": 1, "question": "print the last 12 lines from output.txt", "answers": ["tail -n 12 output.txt"]}
+{"id": 860, "family": 34, "question": "make mail.log executable by owner", "answers": ["chmod u+x mail.log"]}
+{"id": 898, "family": 35, "question": "set permissions on lib/app.js to owner read and write only", "answers": ["chmod 600 lib/app.js"]}
+{"id": 125, "family": 5, "question": "display access.log with line numbers", "answers": ["cat -n access.log"]}
+{"id": 23, "family": 0, "question": "show the first 7 lines of lib/app.js", "answers": ["head -n 7 lib/app.js"]}
+{"id": 839, "family": 33, "question": "show inode number of metrics.csv", "answers": ["ls -i metrics.csv"]}
+{"id": 976, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing sales.csv", "answers": ["tar -czf out.tar.gz sales.csv"]}
+{"id": 101, "family": 4, "question": "count bytes in sales.csv", "answers": ["wc -c sales.csv"]}
+{"id": 115, "family": 4, "question": "count bytes in archive/old.txt", "answers": ["wc -c archive/old.txt"]}
+{"id": 435, "family": 17, "question": "show line numbers for matches of failed in mail.log", "answers": ["grep -n failed mail.log"]}
+{"id": 950, "family": 38, "question": "copy access.log preserving timestamps and permissions to backup/", "answers": ["cp -p access.log backup/"]}
+{"id": 120, "family": 4, "question": "count bytes in test.sh", "answers": ["wc -c test.sh"]}
+{"id": 384, "family": 15, "question": "exclude lines containing debug from inventory.tsv", "answers": ["grep -v debug inventory.tsv"]}
+{"id": 47, "family": 1, "question": "print the last 12 lines from jobs.log", "answers": ["tail -n 12 jobs.log"]}
+{"id": 171, "family": 6, "question": "show sample.txt backwards by line", "answers": ["tac sample.txt"]}
+{"id": 317, "family": 12, "question": "show only adjacent repeated lines once in dataset.csv", "answers": ["uniq -d dataset.csv"]}
+{"id": 324, "family": 12, "question": "show only adjacent repeated lines once in history.txt", "answers": ["uniq -d history.txt"]}
+{"id": 880, "family": 35, "question": "set permissions on data.json to owner read and write only", "answers": ["chmod 600 data.json"]}
+{"id": 263, "family": 10, "question": "sort and deduplicate audit.log", "answers": ["sort -u audit.log"]}
+{"id": 145, "family": 5, "question": "display test.sh with line numbers", "answers": ["cat -n test.sh"]}
+{"id": 43, "family": 1, "question": "print the last 12 lines from config.ini", "answers": ["tail -n 12 config.ini"]}
+{"id": 504, "family": 20, "question": "print the third line of reports/daily.tsv", "answers": ["sed -n '3p' reports/daily.tsv"]}
+{"id": 86, "family": 3, "question": "count words in error.log", "answers": ["wc -w error.log"]}
+{"id": 376, "family": 15, "question": "exclude lines containing debug from sales.csv", "answers": ["grep -v debug sales.csv"]}
+{"id": 530, "family": 21, "question": "print first whitespace separated column of data.json", "answers": ["awk '{print $1}' data.json"]}
+{"id": 984, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing inventory.tsv", "answers": ["tar -czf out.tar.gz inventory.tsv"]}
+{"id": 851, "family": 34, "question": "make sales.csv executable by owner", "answers": ["chmod u+x sales.csv"]}
+{"id": 345, "family": 13, "question": "find lines containing ERROR in test.sh", "answers": ["grep ERROR test.sh"]}
+{"id": 403, "family": 16, "question": "count lines matching INFO in src/main.py", "answers": ["grep -c INFO src/main.py"]}
+{"id": 226, "family": 9, "question": "sort sales.csv in descending lexical order", "answers": ["sort -r sales.csv"]}
+{"id": 987, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing output.txt", "answers": ["tar -czf out.tar.gz output.txt"]}
+{"id": 164, "family": 6, "question": "show metrics.csv backwards by line", "answers": ["tac metrics.csv"]}
+{"id": 335, "family": 13, "question": "find lines containing ERROR in mail.log", "answers": ["grep ERROR mail.log"]}
+{"id": 600, "family": 24, "question": "identify file type of access.log", "answers": ["file access.log"]}
+{"id": 916, "family": 36, "question": "delete input.dat with confirmation", "answers": ["rm -i input.dat"]}
+{"id": 472, "family": 18, "question": "print field two of comma separated jobs.log", "answers": ["cut -d, -f2 jobs.log"]}
+{"id": 447, "family": 17, "question": "show line numbers for matches of failed in jobs.log", "answers": ["grep -n failed jobs.log"]}
+{"id": 107, "family": 4, "question": "count bytes in manifest.txt", "answers": ["wc -c manifest.txt"]}
+{"id": 856, "family": 34, "question": "make events.log executable by owner", "answers": ["chmod u+x events.log"]}
+{"id": 155, "family": 6, "question": "show data.json backwards by line", "answers": ["tac data.json"]}
+{"id": 458, "family": 18, "question": "print field two of comma separated users.csv", "answers": ["cut -d, -f2 users.csv"]}
+{"id": 280, "family": 11, "question": "count consecutive duplicate lines in data.json", "answers": ["uniq -c data.json"]}
+{"id": 207, "family": 8, "question": "sort manifest.txt numerically", "answers": ["sort -n manifest.txt"]}
+{"id": 154, "family": 6, "question": "show reports/daily.tsv backwards by line", "answers": ["tac reports/daily.tsv"]}
+{"id": 587, "family": 23, "question": "show detailed metadata for output.txt", "answers": ["stat output.txt"]}
+{"id": 757, "family": 30, "question": "hex dump manifest.txt in canonical format", "answers": ["hexdump -C manifest.txt"]}
+{"id": 985, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing mail.log", "answers": ["tar -czf out.tar.gz mail.log"]}
+{"id": 383, "family": 15, "question": "exclude lines containing debug from users.csv", "answers": ["grep -v debug users.csv"]}
+{"id": 801, "family": 32, "question": "show long listing for sales.csv", "answers": ["ls -l sales.csv"]}
+{"id": 648, "family": 25, "question": "show disk space used by lib/app.js in human readable units", "answers": ["du -h lib/app.js"]}
+{"id": 806, "family": 32, "question": "show long listing for events.log", "answers": ["ls -l events.log"]}
+{"id": 536, "family": 21, "question": "print first whitespace separated column of error.log", "answers": ["awk '{print $1}' error.log"]}
+{"id": 503, "family": 20, "question": "print the third line of src/main.py", "answers": ["sed -n '3p' src/main.py"]}
+{"id": 737, "family": 29, "question": "base64 encode output.txt", "answers": ["base64 output.txt"]}
+{"id": 559, "family": 22, "question": "replace all foo with bar in inventory.tsv on stdout", "answers": ["sed 's/foo/bar/g' inventory.tsv"]}
+{"id": 544, "family": 21, "question": "print first whitespace separated column of README.md", "answers": ["awk '{print $1}' README.md"]}
+{"id": 356, "family": 14, "question": "ignore case when searching for warning in events.log", "answers": ["grep -i warning events.log"]}
+{"id": 206, "family": 8, "question": "sort events.log numerically", "answers": ["sort -n events.log"]}
+{"id": 888, "family": 35, "question": "set permissions on audit.log to owner read and write only", "answers": ["chmod 600 audit.log"]}
+{"id": 611, "family": 24, "question": "identify file type of error.log", "answers": ["file error.log"]}
+{"id": 711, "family": 28, "question": "compute MD5 checksum of error.log", "answers": ["md5sum error.log"]}
+{"id": 531, "family": 21, "question": "print first whitespace separated column of events.log", "answers": ["awk '{print $1}' events.log"]}
+{"id": 259, "family": 10, "question": "sort and deduplicate inventory.tsv", "answers": ["sort -u inventory.tsv"]}
+{"id": 153, "family": 6, "question": "show src/main.py backwards by line", "answers": ["tac src/main.py"]}
+{"id": 852, "family": 34, "question": "make notes.txt executable by owner", "answers": ["chmod u+x notes.txt"]}
+{"id": 63, "family": 2, "question": "count lines in audit.log", "answers": ["wc -l audit.log"]}
+{"id": 434, "family": 17, "question": "show line numbers for matches of failed in inventory.tsv", "answers": ["grep -n failed inventory.tsv"]}
+{"id": 339, "family": 13, "question": "find lines containing ERROR in metrics.csv", "answers": ["grep ERROR metrics.csv"]}
+{"id": 513, "family": 20, "question": "print the third line of audit.log", "answers": ["sed -n '3p' audit.log"]}
+{"id": 748, "family": 29, "question": "base64 encode lib/app.js", "answers": ["base64 lib/app.js"]}
+{"id": 487, "family": 19, "question": "extract characters one through eight from each line of output.txt", "answers": ["cut -c1-8 output.txt"]}
+{"id": 524, "family": 20, "question": "print the third line of history.txt", "answers": ["sed -n '3p' history.txt"]}
+{"id": 893, "family": 35, "question": "set permissions on config.ini to owner read and write only", "answers": ["chmod 600 config.ini"]}
+{"id": 952, "family": 38, "question": "copy notes.txt preserving timestamps and permissions to backup/", "answers": ["cp -p notes.txt backup/"]}
+{"id": 186, "family": 7, "question": "reverse each line of error.log", "answers": ["rev error.log"]}
+{"id": 673, "family": 26, "question": "show filesystem capacity containing lib/app.js in readable units", "answers": ["df -h lib/app.js"]}
+{"id": 343, "family": 13, "question": "find lines containing ERROR in config.ini", "answers": ["grep ERROR config.ini"]}
+{"id": 377, "family": 15, "question": "exclude lines containing debug from notes.txt", "answers": ["grep -v debug notes.txt"]}
+{"id": 903, "family": 36, "question": "delete src/main.py with confirmation", "answers": ["rm -i src/main.py"]}
+{"id": 368, "family": 14, "question": "ignore case when searching for warning in config.ini", "answers": ["grep -i warning config.ini"]}
+{"id": 568, "family": 22, "question": "replace all foo with bar in config.ini on stdout", "answers": ["sed 's/foo/bar/g' config.ini"]}
+{"id": 275, "family": 11, "question": "count consecutive duplicate lines in access.log", "answers": ["uniq -c access.log"]}
+{"id": 690, "family": 27, "question": "compute SHA256 digest of archive/old.txt", "answers": ["sha256sum archive/old.txt"]}
+{"id": 266, "family": 10, "question": "sort and deduplicate input.dat", "answers": ["sort -u input.dat"]}
+{"id": 782, "family": 31, "question": "print printable strings in manifest.txt", "answers": ["strings manifest.txt"]}
+{"id": 937, "family": 37, "question": "move output.txt into archive/", "answers": ["mv output.txt archive/"]}
+{"id": 533, "family": 21, "question": "print first whitespace separated column of users.csv", "answers": ["awk '{print $1}' users.csv"]}
+{"id": 22, "family": 0, "question": "show the first 7 lines of jobs.log", "answers": ["head -n 7 jobs.log"]}
+{"id": 542, "family": 21, "question": "print first whitespace separated column of dataset.csv", "answers": ["awk '{print $1}' dataset.csv"]}
+{"id": 97, "family": 3, "question": "count words in jobs.log", "answers": ["wc -w jobs.log"]}
+{"id": 295, "family": 11, "question": "count consecutive duplicate lines in test.sh", "answers": ["uniq -c test.sh"]}
+{"id": 460, "family": 18, "question": "print field two of comma separated mail.log", "answers": ["cut -d, -f2 mail.log"]}
+{"id": 197, "family": 7, "question": "reverse each line of jobs.log", "answers": ["rev jobs.log"]}
+{"id": 707, "family": 28, "question": "compute MD5 checksum of manifest.txt", "answers": ["md5sum manifest.txt"]}
+{"id": 261, "family": 10, "question": "sort and deduplicate error.log", "answers": ["sort -u error.log"]}
+{"id": 310, "family": 12, "question": "show only adjacent repeated lines once in mail.log", "answers": ["uniq -d mail.log"]}
+{"id": 979, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing reports/daily.tsv", "answers": ["tar -czf out.tar.gz reports/daily.tsv"]}
+{"id": 160, "family": 6, "question": "show mail.log backwards by line", "answers": ["tac mail.log"]}
+{"id": 402, "family": 16, "question": "count lines matching INFO in notes.txt", "answers": ["grep -c INFO notes.txt"]}
+{"id": 539, "family": 21, "question": "print first whitespace separated column of metrics.csv", "answers": ["awk '{print $1}' metrics.csv"]}
+{"id": 176, "family": 7, "question": "reverse each line of sales.csv", "answers": ["rev sales.csv"]}
+{"id": 726, "family": 29, "question": "base64 encode sales.csv", "answers": ["base64 sales.csv"]}
+{"id": 793, "family": 31, "question": "print printable strings in config.ini", "answers": ["strings config.ini"]}
+{"id": 818, "family": 32, "question": "show long listing for config.ini", "answers": ["ls -l config.ini"]}
+{"id": 778, "family": 31, "question": "print printable strings in src/main.py", "answers": ["strings src/main.py"]}
+{"id": 756, "family": 30, "question": "hex dump events.log in canonical format", "answers": ["hexdump -C events.log"]}
+{"id": 297, "family": 11, "question": "count consecutive duplicate lines in jobs.log", "answers": ["uniq -c jobs.log"]}
+{"id": 91, "family": 3, "question": "count words in input.dat", "answers": ["wc -w input.dat"]}
+{"id": 929, "family": 37, "question": "move reports/daily.tsv into archive/", "answers": ["mv reports/daily.tsv archive/"]}
+{"id": 449, "family": 17, "question": "show line numbers for matches of failed in history.txt", "answers": ["grep -n failed history.txt"]}
+{"id": 645, "family": 25, "question": "show disk space used by test.sh in human readable units", "answers": ["du -h test.sh"]}
+{"id": 14, "family": 0, "question": "show the first 7 lines of metrics.csv", "answers": ["head -n 7 metrics.csv"]}
+{"id": 480, "family": 19, "question": "extract characters one through eight from each line of data.json", "answers": ["cut -c1-8 data.json"]}
+{"id": 996, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing sample.txt", "answers": ["tar -czf out.tar.gz sample.txt"]}
+{"id": 868, "family": 34, "question": "make config.ini executable by owner", "answers": ["chmod u+x config.ini"]}
+{"id": 431, "family": 17, "question": "show line numbers for matches of failed in events.log", "answers": ["grep -n failed events.log"]}
+{"id": 695, "family": 27, "question": "compute SHA256 digest of test.sh", "answers": ["sha256sum test.sh"]}
+{"id": 502, "family": 20, "question": "print the third line of notes.txt", "answers": ["sed -n '3p' notes.txt"]}
+{"id": 260, "family": 10, "question": "sort and deduplicate mail.log", "answers": ["sort -u mail.log"]}
+{"id": 328, "family": 13, "question": "find lines containing ERROR in src/main.py", "answers": ["grep ERROR src/main.py"]}
+{"id": 179, "family": 7, "question": "reverse each line of reports/daily.tsv", "answers": ["rev reports/daily.tsv"]}
+{"id": 564, "family": 22, "question": "replace all foo with bar in metrics.csv on stdout", "answers": ["sed 's/foo/bar/g' metrics.csv"]}
+{"id": 395, "family": 15, "question": "exclude lines containing debug from test.sh", "answers": ["grep -v debug test.sh"]}
+{"id": 495, "family": 19, "question": "extract characters one through eight from each line of test.sh", "answers": ["cut -c1-8 test.sh"]}
+{"id": 35, "family": 1, "question": "print the last 12 lines from mail.log", "answers": ["tail -n 12 mail.log"]}
+{"id": 442, "family": 17, "question": "show line numbers for matches of failed in dataset.csv", "answers": ["grep -n failed dataset.csv"]}
+{"id": 927, "family": 37, "question": "move notes.txt into archive/", "answers": ["mv notes.txt archive/"]}
+{"id": 659, "family": 26, "question": "show filesystem capacity containing inventory.tsv in readable units", "answers": ["df -h inventory.tsv"]}
+{"id": 636, "family": 25, "question": "show disk space used by error.log in human readable units", "answers": ["du -h error.log"]}
+{"id": 98, "family": 3, "question": "count words in lib/app.js", "answers": ["wc -w lib/app.js"]}
+{"id": 337, "family": 13, "question": "find lines containing ERROR in output.txt", "answers": ["grep ERROR output.txt"]}
+{"id": 12, "family": 0, "question": "show the first 7 lines of output.txt", "answers": ["head -n 7 output.txt"]}
+{"id": 684, "family": 27, "question": "compute SHA256 digest of inventory.tsv", "answers": ["sha256sum inventory.tsv"]}
+{"id": 116, "family": 4, "question": "count bytes in input.dat", "answers": ["wc -c input.dat"]}
+{"id": 446, "family": 17, "question": "show line numbers for matches of failed in sample.txt", "answers": ["grep -n failed sample.txt"]}
+{"id": 407, "family": 16, "question": "count lines matching INFO in manifest.txt", "answers": ["grep -c INFO manifest.txt"]}
+{"id": 815, "family": 32, "question": "show long listing for archive/old.txt", "answers": ["ls -l archive/old.txt"]}
+{"id": 312, "family": 12, "question": "show only adjacent repeated lines once in output.txt", "answers": ["uniq -d output.txt"]}
+{"id": 358, "family": 14, "question": "ignore case when searching for warning in users.csv", "answers": ["grep -i warning users.csv"]}
+{"id": 471, "family": 18, "question": "print field two of comma separated sample.txt", "answers": ["cut -d, -f2 sample.txt"]}
+{"id": 204, "family": 8, "question": "sort reports/daily.tsv numerically", "answers": ["sort -n reports/daily.tsv"]}
+{"id": 227, "family": 9, "question": "sort notes.txt in descending lexical order", "answers": ["sort -r notes.txt"]}
+{"id": 481, "family": 19, "question": "extract characters one through eight from each line of events.log", "answers": ["cut -c1-8 events.log"]}
+{"id": 39, "family": 1, "question": "print the last 12 lines from metrics.csv", "answers": ["tail -n 12 metrics.csv"]}
+{"id": 391, "family": 15, "question": "exclude lines containing debug from input.dat", "answers": ["grep -v debug input.dat"]}
+{"id": 110, "family": 4, "question": "count bytes in mail.log", "answers": ["wc -c mail.log"]}
+{"id": 832, "family": 33, "question": "show inode number of manifest.txt", "answers": ["ls -i manifest.txt"]}
+{"id": 812, "family": 32, "question": "show long listing for output.txt", "answers": ["ls -l output.txt"]}
+{"id": 962, "family": 38, "question": "copy output.txt preserving timestamps and permissions to backup/", "answers": ["cp -p output.txt backup/"]}
+{"id": 421, "family": 16, "question": "count lines matching INFO in sample.txt", "answers": ["grep -c INFO sample.txt"]}
+{"id": 340, "family": 13, "question": "find lines containing ERROR in archive/old.txt", "answers": ["grep ERROR archive/old.txt"]}
+{"id": 183, "family": 7, "question": "reverse each line of users.csv", "answers": ["rev users.csv"]}
+{"id": 997, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing jobs.log", "answers": ["tar -czf out.tar.gz jobs.log"]}
+{"id": 422, "family": 16, "question": "count lines matching INFO in jobs.log", "answers": ["grep -c INFO jobs.log"]}
+{"id": 181, "family": 7, "question": "reverse each line of events.log", "answers": ["rev events.log"]}
+{"id": 904, "family": 36, "question": "delete reports/daily.tsv with confirmation", "answers": ["rm -i reports/daily.tsv"]}
+{"id": 861, "family": 34, "question": "make error.log executable by owner", "answers": ["chmod u+x error.log"]}
+{"id": 649, "family": 25, "question": "show disk space used by history.txt in human readable units", "answers": ["du -h history.txt"]}
+{"id": 745, "family": 29, "question": "base64 encode test.sh", "answers": ["base64 test.sh"]}
+{"id": 700, "family": 28, "question": "compute MD5 checksum of access.log", "answers": ["md5sum access.log"]}
+{"id": 105, "family": 4, "question": "count bytes in data.json", "answers": ["wc -c data.json"]}
+{"id": 919, "family": 36, "question": "delete README.md with confirmation", "answers": ["rm -i README.md"]}
+{"id": 651, "family": 26, "question": "show filesystem capacity containing sales.csv in readable units", "answers": ["df -h sales.csv"]}
+{"id": 366, "family": 14, "question": "ignore case when searching for warning in input.dat", "answers": ["grep -i warning input.dat"]}
+{"id": 619, "family": 24, "question": "identify file type of README.md", "answers": ["file README.md"]}
+{"id": 905, "family": 36, "question": "delete data.json with confirmation", "answers": ["rm -i data.json"]}
+{"id": 315, "family": 12, "question": "show only adjacent repeated lines once in archive/old.txt", "answers": ["uniq -d archive/old.txt"]}
+{"id": 42, "family": 1, "question": "print the last 12 lines from dataset.csv", "answers": ["tail -n 12 dataset.csv"]}
+{"id": 130, "family": 5, "question": "display data.json with line numbers", "answers": ["cat -n data.json"]}
+{"id": 440, "family": 17, "question": "show line numbers for matches of failed in archive/old.txt", "answers": ["grep -n failed archive/old.txt"]}
+{"id": 151, "family": 6, "question": "show sales.csv backwards by line", "answers": ["tac sales.csv"]}
+{"id": 588, "family": 23, "question": "show detailed metadata for audit.log", "answers": ["stat audit.log"]}
+{"id": 36, "family": 1, "question": "print the last 12 lines from error.log", "answers": ["tail -n 12 error.log"]}
+{"id": 152, "family": 6, "question": "show notes.txt backwards by line", "answers": ["tac notes.txt"]}
+{"id": 676, "family": 27, "question": "compute SHA256 digest of sales.csv", "answers": ["sha256sum sales.csv"]}
+{"id": 960, "family": 38, "question": "copy mail.log preserving timestamps and permissions to backup/", "answers": ["cp -p mail.log backup/"]}
+{"id": 601, "family": 24, "question": "identify file type of sales.csv", "answers": ["file sales.csv"]}
+{"id": 437, "family": 17, "question": "show line numbers for matches of failed in output.txt", "answers": ["grep -n failed output.txt"]}
+{"id": 452, "family": 18, "question": "print field two of comma separated notes.txt", "answers": ["cut -d, -f2 notes.txt"]}
+{"id": 785, "family": 31, "question": "print printable strings in mail.log", "answers": ["strings mail.log"]}
+{"id": 268, "family": 10, "question": "sort and deduplicate config.ini", "answers": ["sort -u config.ini"]}
+{"id": 133, "family": 5, "question": "display users.csv with line numbers", "answers": ["cat -n users.csv"]}
+{"id": 341, "family": 13, "question": "find lines containing ERROR in input.dat", "answers": ["grep ERROR input.dat"]}
+{"id": 803, "family": 32, "question": "show long listing for src/main.py", "answers": ["ls -l src/main.py"]}
+{"id": 45, "family": 1, "question": "print the last 12 lines from test.sh", "answers": ["tail -n 12 test.sh"]}
+{"id": 283, "family": 11, "question": "count consecutive duplicate lines in users.csv", "answers": ["uniq -c users.csv"]}
+{"id": 652, "family": 26, "question": "show filesystem capacity containing notes.txt in readable units", "answers": ["df -h notes.txt"]}
+{"id": 948, "family": 37, "question": "move lib/app.js into archive/", "answers": ["mv lib/app.js archive/"]}
+{"id": 52, "family": 2, "question": "count lines in notes.txt", "answers": ["wc -l notes.txt"]}
+{"id": 821, "family": 32, "question": "show long listing for sample.txt", "answers": ["ls -l sample.txt"]}
+{"id": 779, "family": 31, "question": "print printable strings in reports/daily.tsv", "answers": ["strings reports/daily.tsv"]}
+{"id": 977, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing notes.txt", "answers": ["tar -czf out.tar.gz notes.txt"]}
+{"id": 599, "family": 23, "question": "show detailed metadata for history.txt", "answers": ["stat history.txt"]}
+{"id": 208, "family": 8, "question": "sort users.csv numerically", "answers": ["sort -n users.csv"]}
+{"id": 351, "family": 14, "question": "ignore case when searching for warning in sales.csv", "answers": ["grep -i warning sales.csv"]}
+{"id": 215, "family": 8, "question": "sort archive/old.txt numerically", "answers": ["sort -n archive/old.txt"]}
+{"id": 288, "family": 11, "question": "count consecutive duplicate lines in audit.log", "answers": ["uniq -c audit.log"]}
+{"id": 278, "family": 11, "question": "count consecutive duplicate lines in src/main.py", "answers": ["uniq -c src/main.py"]}
+{"id": 953, "family": 38, "question": "copy src/main.py preserving timestamps and permissions to backup/", "answers": ["cp -p src/main.py backup/"]}
+{"id": 820, "family": 32, "question": "show long listing for test.sh", "answers": ["ls -l test.sh"]}
+{"id": 109, "family": 4, "question": "count bytes in inventory.tsv", "answers": ["wc -c inventory.tsv"]}
+{"id": 118, "family": 4, "question": "count bytes in config.ini", "answers": ["wc -c config.ini"]}
+{"id": 941, "family": 37, "question": "move input.dat into archive/", "answers": ["mv input.dat archive/"]}
+{"id": 137, "family": 5, "question": "display output.txt with line numbers", "answers": ["cat -n output.txt"]}
+{"id": 106, "family": 4, "question": "count bytes in events.log", "answers": ["wc -c events.log"]}
+{"id": 306, "family": 12, "question": "show only adjacent repeated lines once in events.log", "answers": ["uniq -d events.log"]}
+{"id": 972, "family": 38, "question": "copy jobs.log preserving timestamps and permissions to backup/", "answers": ["cp -p jobs.log backup/"]}
+{"id": 8, "family": 0, "question": "show the first 7 lines of users.csv", "answers": ["head -n 7 users.csv"]}
+{"id": 822, "family": 32, "question": "show long listing for jobs.log", "answers": ["ls -l jobs.log"]}
+{"id": 309, "family": 12, "question": "show only adjacent repeated lines once in inventory.tsv", "answers": ["uniq -d inventory.tsv"]}
+{"id": 556, "family": 22, "question": "replace all foo with bar in events.log on stdout", "answers": ["sed 's/foo/bar/g' events.log"]}
+{"id": 743, "family": 29, "question": "base64 encode config.ini", "answers": ["base64 config.ini"]}
+{"id": 634, "family": 25, "question": "show disk space used by inventory.tsv in human readable units", "answers": ["du -h inventory.tsv"]}
+{"id": 291, "family": 11, "question": "count consecutive duplicate lines in input.dat", "answers": ["uniq -c input.dat"]}
+{"id": 378, "family": 15, "question": "exclude lines containing debug from src/main.py", "answers": ["grep -v debug src/main.py"]}
+{"id": 889, "family": 35, "question": "set permissions on metrics.csv to owner read and write only", "answers": ["chmod 600 metrics.csv"]}
+{"id": 629, "family": 25, "question": "show disk space used by reports/daily.tsv in human readable units", "answers": ["du -h reports/daily.tsv"]}
+{"id": 357, "family": 14, "question": "ignore case when searching for warning in manifest.txt", "answers": ["grep -i warning manifest.txt"]}
+{"id": 712, "family": 28, "question": "compute MD5 checksum of output.txt", "answers": ["md5sum output.txt"]}
+{"id": 620, "family": 24, "question": "identify file type of test.sh", "answers": ["file test.sh"]}
+{"id": 518, "family": 20, "question": "print the third line of config.ini", "answers": ["sed -n '3p' config.ini"]}
+{"id": 662, "family": 26, "question": "show filesystem capacity containing output.txt in readable units", "answers": ["df -h output.txt"]}
+{"id": 550, "family": 22, "question": "replace all foo with bar in access.log on stdout", "answers": ["sed 's/foo/bar/g' access.log"]}
+{"id": 75, "family": 3, "question": "count words in access.log", "answers": ["wc -w access.log"]}
+{"id": 102, "family": 4, "question": "count bytes in notes.txt", "answers": ["wc -c notes.txt"]}
+{"id": 576, "family": 23, "question": "show detailed metadata for sales.csv", "answers": ["stat sales.csv"]}
+{"id": 857, "family": 34, "question": "make manifest.txt executable by owner", "answers": ["chmod u+x manifest.txt"]}
+{"id": 9, "family": 0, "question": "show the first 7 lines of inventory.tsv", "answers": ["head -n 7 inventory.tsv"]}
+{"id": 74, "family": 2, "question": "count lines in history.txt", "answers": ["wc -l history.txt"]}
+{"id": 951, "family": 38, "question": "copy sales.csv preserving timestamps and permissions to backup/", "answers": ["cp -p sales.csv backup/"]}
+{"id": 468, "family": 18, "question": "print field two of comma separated config.ini", "answers": ["cut -d, -f2 config.ini"]}
+{"id": 307, "family": 12, "question": "show only adjacent repeated lines once in manifest.txt", "answers": ["uniq -d manifest.txt"]}
+{"id": 134, "family": 5, "question": "display inventory.tsv with line numbers", "answers": ["cat -n inventory.tsv"]}
+{"id": 859, "family": 34, "question": "make inventory.tsv executable by owner", "answers": ["chmod u+x inventory.tsv"]}
+{"id": 884, "family": 35, "question": "set permissions on inventory.tsv to owner read and write only", "answers": ["chmod 600 inventory.tsv"]}
+{"id": 244, "family": 9, "question": "sort README.md in descending lexical order", "answers": ["sort -r README.md"]}
+{"id": 641, "family": 25, "question": "show disk space used by input.dat in human readable units", "answers": ["du -h input.dat"]}
+{"id": 209, "family": 8, "question": "sort inventory.tsv numerically", "answers": ["sort -n inventory.tsv"]}
+{"id": 267, "family": 10, "question": "sort and deduplicate dataset.csv", "answers": ["sort -u dataset.csv"]}
+{"id": 870, "family": 34, "question": "make test.sh executable by owner", "answers": ["chmod u+x test.sh"]}
+{"id": 535, "family": 21, "question": "print first whitespace separated column of mail.log", "answers": ["awk '{print $1}' mail.log"]}
+{"id": 578, "family": 23, "question": "show detailed metadata for src/main.py", "answers": ["stat src/main.py"]}
+{"id": 845, "family": 33, "question": "show inode number of test.sh", "answers": ["ls -i test.sh"]}
+{"id": 968, "family": 38, "question": "copy config.ini preserving timestamps and permissions to backup/", "answers": ["cp -p config.ini backup/"]}
+{"id": 83, "family": 3, "question": "count words in users.csv", "answers": ["wc -w users.csv"]}
+{"id": 40, "family": 1, "question": "print the last 12 lines from archive/old.txt", "answers": ["tail -n 12 archive/old.txt"]}
+{"id": 608, "family": 24, "question": "identify file type of users.csv", "answers": ["file users.csv"]}
+{"id": 592, "family": 23, "question": "show detailed metadata for dataset.csv", "answers": ["stat dataset.csv"]}
+{"id": 853, "family": 34, "question": "make src/main.py executable by owner", "answers": ["chmod u+x src/main.py"]}
+{"id": 583, "family": 23, "question": "show detailed metadata for users.csv", "answers": ["stat users.csv"]}
+{"id": 122, "family": 4, "question": "count bytes in jobs.log", "answers": ["wc -c jobs.log"]}
+{"id": 413, "family": 16, "question": "count lines matching INFO in audit.log", "answers": ["grep -c INFO audit.log"]}
+{"id": 240, "family": 9, "question": "sort archive/old.txt in descending lexical order", "answers": ["sort -r archive/old.txt"]}
+{"id": 723, "family": 28, "question": "compute MD5 checksum of lib/app.js", "answers": ["md5sum lib/app.js"]}
+{"id": 609, "family": 24, "question": "identify file type of inventory.tsv", "answers": ["file inventory.tsv"]}
+{"id": 766, "family": 30, "question": "hex dump input.dat in canonical format", "answers": ["hexdump -C input.dat"]}
+{"id": 190, "family": 7, "question": "reverse each line of archive/old.txt", "answers": ["rev archive/old.txt"]}
+{"id": 82, "family": 3, "question": "count words in manifest.txt", "answers": ["wc -w manifest.txt"]}
+{"id": 520, "family": 20, "question": "print the third line of test.sh", "answers": ["sed -n '3p' test.sh"]}
+{"id": 876, "family": 35, "question": "set permissions on sales.csv to owner read and write only", "answers": ["chmod 600 sales.csv"]}
+{"id": 805, "family": 32, "question": "show long listing for data.json", "answers": ["ls -l data.json"]}
+{"id": 783, "family": 31, "question": "print printable strings in users.csv", "answers": ["strings users.csv"]}
+{"id": 514, "family": 20, "question": "print the third line of metrics.csv", "answers": ["sed -n '3p' metrics.csv"]}
+{"id": 488, "family": 19, "question": "extract characters one through eight from each line of audit.log", "answers": ["cut -c1-8 audit.log"]}
+{"id": 847, "family": 33, "question": "show inode number of jobs.log", "answers": ["ls -i jobs.log"]}
+{"id": 672, "family": 26, "question": "show filesystem capacity containing jobs.log in readable units", "answers": ["df -h jobs.log"]}
+{"id": 58, "family": 2, "question": "count lines in users.csv", "answers": ["wc -l users.csv"]}
+{"id": 321, "family": 12, "question": "show only adjacent repeated lines once in sample.txt", "answers": ["uniq -d sample.txt"]}
+{"id": 691, "family": 27, "question": "compute SHA256 digest of input.dat", "answers": ["sha256sum input.dat"]}
+{"id": 555, "family": 22, "question": "replace all foo with bar in data.json on stdout", "answers": ["sed 's/foo/bar/g' data.json"]}
+{"id": 593, "family": 23, "question": "show detailed metadata for config.ini", "answers": ["stat config.ini"]}
+{"id": 837, "family": 33, "question": "show inode number of output.txt", "answers": ["ls -i output.txt"]}
+{"id": 222, "family": 8, "question": "sort jobs.log numerically", "answers": ["sort -n jobs.log"]}
+{"id": 303, "family": 12, "question": "show only adjacent repeated lines once in src/main.py", "answers": ["uniq -d src/main.py"]}
+{"id": 716, "family": 28, "question": "compute MD5 checksum of input.dat", "answers": ["md5sum input.dat"]}
+{"id": 158, "family": 6, "question": "show users.csv backwards by line", "answers": ["tac users.csv"]}
+{"id": 498, "family": 19, "question": "extract characters one through eight from each line of lib/app.js", "answers": ["cut -c1-8 lib/app.js"]}
+{"id": 569, "family": 22, "question": "replace all foo with bar in README.md on stdout", "answers": ["sed 's/foo/bar/g' README.md"]}
+{"id": 897, "family": 35, "question": "set permissions on jobs.log to owner read and write only", "answers": ["chmod 600 jobs.log"]}
+{"id": 292, "family": 11, "question": "count consecutive duplicate lines in dataset.csv", "answers": ["uniq -c dataset.csv"]}
+{"id": 465, "family": 18, "question": "print field two of comma separated archive/old.txt", "answers": ["cut -d, -f2 archive/old.txt"]}
+{"id": 988, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing audit.log", "answers": ["tar -czf out.tar.gz audit.log"]}
+{"id": 399, "family": 15, "question": "exclude lines containing debug from history.txt", "answers": ["grep -v debug history.txt"]}
+{"id": 2, "family": 0, "question": "show the first 7 lines of notes.txt", "answers": ["head -n 7 notes.txt"]}
+{"id": 886, "family": 35, "question": "set permissions on error.log to owner read and write only", "answers": ["chmod 600 error.log"]}
+{"id": 168, "family": 6, "question": "show config.ini backwards by line", "answers": ["tac config.ini"]}
+{"id": 725, "family": 29, "question": "base64 encode access.log", "answers": ["base64 access.log"]}
+{"id": 869, "family": 34, "question": "make README.md executable by owner", "answers": ["chmod u+x README.md"]}
+{"id": 218, "family": 8, "question": "sort config.ini numerically", "answers": ["sort -n config.ini"]}
+{"id": 492, "family": 19, "question": "extract characters one through eight from each line of dataset.csv", "answers": ["cut -c1-8 dataset.csv"]}
+{"id": 715, "family": 28, "question": "compute MD5 checksum of archive/old.txt", "answers": ["md5sum archive/old.txt"]}
+{"id": 751, "family": 30, "question": "hex dump sales.csv in canonical format", "answers": ["hexdump -C sales.csv"]}
+{"id": 170, "family": 6, "question": "show test.sh backwards by line", "answers": ["tac test.sh"]}
+{"id": 242, "family": 9, "question": "sort dataset.csv in descending lexical order", "answers": ["sort -r dataset.csv"]}
+{"id": 980, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing data.json", "answers": ["tar -czf out.tar.gz data.json"]}
+{"id": 15, "family": 0, "question": "show the first 7 lines of archive/old.txt", "answers": ["head -n 7 archive/old.txt"]}
+{"id": 553, "family": 22, "question": "replace all foo with bar in src/main.py on stdout", "answers": ["sed 's/foo/bar/g' src/main.py"]}
+{"id": 667, "family": 26, "question": "show filesystem capacity containing dataset.csv in readable units", "answers": ["df -h dataset.csv"]}
+{"id": 51, "family": 2, "question": "count lines in sales.csv", "answers": ["wc -l sales.csv"]}
+{"id": 989, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing metrics.csv", "answers": ["tar -czf out.tar.gz metrics.csv"]}
+{"id": 563, "family": 22, "question": "replace all foo with bar in audit.log on stdout", "answers": ["sed 's/foo/bar/g' audit.log"]}
+{"id": 453, "family": 18, "question": "print field two of comma separated src/main.py", "answers": ["cut -d, -f2 src/main.py"]}
+{"id": 77, "family": 3, "question": "count words in notes.txt", "answers": ["wc -w notes.txt"]}
+{"id": 255, "family": 10, "question": "sort and deduplicate data.json", "answers": ["sort -u data.json"]}
+{"id": 912, "family": 36, "question": "delete output.txt with confirmation", "answers": ["rm -i output.txt"]}
+{"id": 717, "family": 28, "question": "compute MD5 checksum of dataset.csv", "answers": ["md5sum dataset.csv"]}
+{"id": 187, "family": 7, "question": "reverse each line of output.txt", "answers": ["rev output.txt"]}
+{"id": 829, "family": 33, "question": "show inode number of reports/daily.tsv", "answers": ["ls -i reports/daily.tsv"]}
+{"id": 143, "family": 5, "question": "display config.ini with line numbers", "answers": ["cat -n config.ini"]}
+{"id": 966, "family": 38, "question": "copy input.dat preserving timestamps and permissions to backup/", "answers": ["cp -p input.dat backup/"]}
+{"id": 814, "family": 32, "question": "show long listing for metrics.csv", "answers": ["ls -l metrics.csv"]}
+{"id": 705, "family": 28, "question": "compute MD5 checksum of data.json", "answers": ["md5sum data.json"]}
+{"id": 923, "family": 36, "question": "delete lib/app.js with confirmation", "answers": ["rm -i lib/app.js"]}
+{"id": 254, "family": 10, "question": "sort and deduplicate reports/daily.tsv", "answers": ["sort -u reports/daily.tsv"]}
+{"id": 111, "family": 4, "question": "count bytes in error.log", "answers": ["wc -c error.log"]}
+{"id": 347, "family": 13, "question": "find lines containing ERROR in jobs.log", "answers": ["grep ERROR jobs.log"]}
+{"id": 412, "family": 16, "question": "count lines matching INFO in output.txt", "answers": ["grep -c INFO output.txt"]}
+{"id": 62, "family": 2, "question": "count lines in output.txt", "answers": ["wc -l output.txt"]}
+{"id": 100, "family": 4, "question": "count bytes in access.log", "answers": ["wc -c access.log"]}
+{"id": 661, "family": 26, "question": "show filesystem capacity containing error.log in readable units", "answers": ["df -h error.log"]}
+{"id": 669, "family": 26, "question": "show filesystem capacity containing README.md in readable units", "answers": ["df -h README.md"]}
+{"id": 689, "family": 27, "question": "compute SHA256 digest of metrics.csv", "answers": ["sha256sum metrics.csv"]}
+{"id": 55, "family": 2, "question": "count lines in data.json", "answers": ["wc -l data.json"]}
+{"id": 478, "family": 19, "question": "extract characters one through eight from each line of src/main.py", "answers": ["cut -c1-8 src/main.py"]}
+{"id": 420, "family": 16, "question": "count lines matching INFO in test.sh", "answers": ["grep -c INFO test.sh"]}
+{"id": 755, "family": 30, "question": "hex dump data.json in canonical format", "answers": ["hexdump -C data.json"]}
+{"id": 362, "family": 14, "question": "ignore case when searching for warning in output.txt", "answers": ["grep -i warning output.txt"]}
+{"id": 441, "family": 17, "question": "show line numbers for matches of failed in input.dat", "answers": ["grep -n failed input.dat"]}
+{"id": 674, "family": 26, "question": "show filesystem capacity containing history.txt in readable units", "answers": ["df -h history.txt"]}
+{"id": 946, "family": 37, "question": "move sample.txt into archive/", "answers": ["mv sample.txt archive/"]}
+{"id": 96, "family": 3, "question": "count words in sample.txt", "answers": ["wc -w sample.txt"]}
+{"id": 194, "family": 7, "question": "reverse each line of README.md", "answers": ["rev README.md"]}
+{"id": 416, "family": 16, "question": "count lines matching INFO in input.dat", "answers": ["grep -c INFO input.dat"]}
+{"id": 709, "family": 28, "question": "compute MD5 checksum of inventory.tsv", "answers": ["md5sum inventory.tsv"]}
+{"id": 248, "family": 9, "question": "sort lib/app.js in descending lexical order", "answers": ["sort -r lib/app.js"]}
+{"id": 484, "family": 19, "question": "extract characters one through eight from each line of inventory.tsv", "answers": ["cut -c1-8 inventory.tsv"]}
+{"id": 590, "family": 23, "question": "show detailed metadata for archive/old.txt", "answers": ["stat archive/old.txt"]}
+{"id": 584, "family": 23, "question": "show detailed metadata for inventory.tsv", "answers": ["stat inventory.tsv"]}
+{"id": 135, "family": 5, "question": "display mail.log with line numbers", "answers": ["cat -n mail.log"]}
+{"id": 753, "family": 30, "question": "hex dump src/main.py in canonical format", "answers": ["hexdump -C src/main.py"]}
+{"id": 219, "family": 8, "question": "sort README.md numerically", "answers": ["sort -n README.md"]}
+{"id": 767, "family": 30, "question": "hex dump dataset.csv in canonical format", "answers": ["hexdump -C dataset.csv"]}
+{"id": 685, "family": 27, "question": "compute SHA256 digest of mail.log", "answers": ["sha256sum mail.log"]}
+{"id": 285, "family": 11, "question": "count consecutive duplicate lines in mail.log", "answers": ["uniq -c mail.log"]}
+{"id": 243, "family": 9, "question": "sort config.ini in descending lexical order", "answers": ["sort -r config.ini"]}
+{"id": 526, "family": 21, "question": "print first whitespace separated column of sales.csv", "answers": ["awk '{print $1}' sales.csv"]}
+{"id": 728, "family": 29, "question": "base64 encode src/main.py", "answers": ["base64 src/main.py"]}
+{"id": 338, "family": 13, "question": "find lines containing ERROR in audit.log", "answers": ["grep ERROR audit.log"]}
+{"id": 872, "family": 34, "question": "make jobs.log executable by owner", "answers": ["chmod u+x jobs.log"]}
+{"id": 69, "family": 2, "question": "count lines in README.md", "answers": ["wc -l README.md"]}
+{"id": 874, "family": 34, "question": "make history.txt executable by owner", "answers": ["chmod u+x history.txt"]}
+{"id": 60, "family": 2, "question": "count lines in mail.log", "answers": ["wc -l mail.log"]}
+{"id": 646, "family": 25, "question": "show disk space used by sample.txt in human readable units", "answers": ["du -h sample.txt"]}
+{"id": 724, "family": 28, "question": "compute MD5 checksum of history.txt", "answers": ["md5sum history.txt"]}
+{"id": 72, "family": 2, "question": "count lines in jobs.log", "answers": ["wc -l jobs.log"]}
+{"id": 7, "family": 0, "question": "show the first 7 lines of manifest.txt", "answers": ["head -n 7 manifest.txt"]}
+{"id": 967, "family": 38, "question": "copy dataset.csv preserving timestamps and permissions to backup/", "answers": ["cp -p dataset.csv backup/"]}
+{"id": 734, "family": 29, "question": "base64 encode inventory.tsv", "answers": ["base64 inventory.tsv"]}
+{"id": 235, "family": 9, "question": "sort mail.log in descending lexical order", "answers": ["sort -r mail.log"]}
+{"id": 567, "family": 22, "question": "replace all foo with bar in dataset.csv on stdout", "answers": ["sed 's/foo/bar/g' dataset.csv"]}
+{"id": 602, "family": 24, "question": "identify file type of notes.txt", "answers": ["file notes.txt"]}
+{"id": 21, "family": 0, "question": "show the first 7 lines of sample.txt", "answers": ["head -n 7 sample.txt"]}
+{"id": 346, "family": 13, "question": "find lines containing ERROR in sample.txt", "answers": ["grep ERROR sample.txt"]}
+{"id": 827, "family": 33, "question": "show inode number of notes.txt", "answers": ["ls -i notes.txt"]}
+{"id": 230, "family": 9, "question": "sort data.json in descending lexical order", "answers": ["sort -r data.json"]}
+{"id": 253, "family": 10, "question": "sort and deduplicate src/main.py", "answers": ["sort -u src/main.py"]}
+{"id": 123, "family": 4, "question": "count bytes in lib/app.js", "answers": ["wc -c lib/app.js"]}
+{"id": 462, "family": 18, "question": "print field two of comma separated output.txt", "answers": ["cut -d, -f2 output.txt"]}
+{"id": 529, "family": 21, "question": "print first whitespace separated column of reports/daily.tsv", "answers": ["awk '{print $1}' reports/daily.tsv"]}
+{"id": 448, "family": 17, "question": "show line numbers for matches of failed in lib/app.js", "answers": ["grep -n failed lib/app.js"]}
+{"id": 831, "family": 33, "question": "show inode number of events.log", "answers": ["ls -i events.log"]}
+{"id": 971, "family": 38, "question": "copy sample.txt preserving timestamps and permissions to backup/", "answers": ["cp -p sample.txt backup/"]}
+{"id": 687, "family": 27, "question": "compute SHA256 digest of output.txt", "answers": ["sha256sum output.txt"]}
+{"id": 844, "family": 33, "question": "show inode number of README.md", "answers": ["ls -i README.md"]}
+{"id": 319, "family": 12, "question": "show only adjacent repeated lines once in README.md", "answers": ["uniq -d README.md"]}
+{"id": 730, "family": 29, "question": "base64 encode data.json", "answers": ["base64 data.json"]}
+{"id": 205, "family": 8, "question": "sort data.json numerically", "answers": ["sort -n data.json"]}
+{"id": 706, "family": 28, "question": "compute MD5 checksum of events.log", "answers": ["md5sum events.log"]}
+{"id": 938, "family": 37, "question": "move audit.log into archive/", "answers": ["mv audit.log archive/"]}
+{"id": 784, "family": 31, "question": "print printable strings in inventory.tsv", "answers": ["strings inventory.tsv"]}
+{"id": 866, "family": 34, "question": "make input.dat executable by owner", "answers": ["chmod u+x input.dat"]}
+{"id": 433, "family": 17, "question": "show line numbers for matches of failed in users.csv", "answers": ["grep -n failed users.csv"]}
+{"id": 621, "family": 24, "question": "identify file type of sample.txt", "answers": ["file sample.txt"]}
+{"id": 540, "family": 21, "question": "print first whitespace separated column of archive/old.txt", "answers": ["awk '{print $1}' archive/old.txt"]}
+{"id": 855, "family": 34, "question": "make data.json executable by owner", "answers": ["chmod u+x data.json"]}
+{"id": 169, "family": 6, "question": "show README.md backwards by line", "answers": ["tac README.md"]}
+{"id": 562, "family": 22, "question": "replace all foo with bar in output.txt on stdout", "answers": ["sed 's/foo/bar/g' output.txt"]}
+{"id": 486, "family": 19, "question": "extract characters one through eight from each line of error.log", "answers": ["cut -c1-8 error.log"]}
+{"id": 675, "family": 27, "question": "compute SHA256 digest of access.log", "answers": ["sha256sum access.log"]}
+{"id": 131, "family": 5, "question": "display events.log with line numbers", "answers": ["cat -n events.log"]}
+{"id": 128, "family": 5, "question": "display src/main.py with line numbers", "answers": ["cat -n src/main.py"]}
+{"id": 545, "family": 21, "question": "print first whitespace separated column of test.sh", "answers": ["awk '{print $1}' test.sh"]}
+{"id": 70, "family": 2, "question": "count lines in test.sh", "answers": ["wc -l test.sh"]}
+{"id": 497, "family": 19, "question": "extract characters one through eight from each line of jobs.log", "answers": ["cut -c1-8 jobs.log"]}
+{"id": 749, "family": 29, "question": "base64 encode history.txt", "answers": ["base64 history.txt"]}
+{"id": 87, "family": 3, "question": "count words in output.txt", "answers": ["wc -w output.txt"]}
+{"id": 933, "family": 37, "question": "move users.csv into archive/", "answers": ["mv users.csv archive/"]}
+{"id": 865, "family": 34, "question": "make archive/old.txt executable by owner", "answers": ["chmod u+x archive/old.txt"]}
+{"id": 246, "family": 9, "question": "sort sample.txt in descending lexical order", "answers": ["sort -r sample.txt"]}
+{"id": 59, "family": 2, "question": "count lines in inventory.tsv", "answers": ["wc -l inventory.tsv"]}
+{"id": 245, "family": 9, "question": "sort test.sh in descending lexical order", "answers": ["sort -r test.sh"]}
+{"id": 314, "family": 12, "question": "show only adjacent repeated lines once in metrics.csv", "answers": ["uniq -d metrics.csv"]}
+{"id": 371, "family": 14, "question": "ignore case when searching for warning in sample.txt", "answers": ["grep -i warning sample.txt"]}
+{"id": 808, "family": 32, "question": "show long listing for users.csv", "answers": ["ls -l users.csv"]}
+{"id": 19, "family": 0, "question": "show the first 7 lines of README.md", "answers": ["head -n 7 README.md"]}
+{"id": 500, "family": 20, "question": "print the third line of access.log", "answers": ["sed -n '3p' access.log"]}
+{"id": 331, "family": 13, "question": "find lines containing ERROR in events.log", "answers": ["grep ERROR events.log"]}
+{"id": 613, "family": 24, "question": "identify file type of audit.log", "answers": ["file audit.log"]}
+{"id": 0, "family": 0, "question": "show the first 7 lines of access.log", "answers": ["head -n 7 access.log"]}
+{"id": 543, "family": 21, "question": "print first whitespace separated column of config.ini", "answers": ["awk '{print $1}' config.ini"]}
+{"id": 552, "family": 22, "question": "replace all foo with bar in notes.txt on stdout", "answers": ["sed 's/foo/bar/g' notes.txt"]}
+{"id": 165, "family": 6, "question": "show archive/old.txt backwards by line", "answers": ["tac archive/old.txt"]}
+{"id": 798, "family": 31, "question": "print printable strings in lib/app.js", "answers": ["strings lib/app.js"]}
+{"id": 382, "family": 15, "question": "exclude lines containing debug from manifest.txt", "answers": ["grep -v debug manifest.txt"]}
+{"id": 834, "family": 33, "question": "show inode number of inventory.tsv", "answers": ["ls -i inventory.tsv"]}
+{"id": 973, "family": 38, "question": "copy lib/app.js preserving timestamps and permissions to backup/", "answers": ["cp -p lib/app.js backup/"]}
+{"id": 894, "family": 35, "question": "set permissions on README.md to owner read and write only", "answers": ["chmod 600 README.md"]}
+{"id": 796, "family": 31, "question": "print printable strings in sample.txt", "answers": ["strings sample.txt"]}
+{"id": 999, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing history.txt", "answers": ["tar -czf out.tar.gz history.txt"]}
+{"id": 305, "family": 12, "question": "show only adjacent repeated lines once in data.json", "answers": ["uniq -d data.json"]}
+{"id": 640, "family": 25, "question": "show disk space used by archive/old.txt in human readable units", "answers": ["du -h archive/old.txt"]}
+{"id": 108, "family": 4, "question": "count bytes in users.csv", "answers": ["wc -c users.csv"]}
+{"id": 519, "family": 20, "question": "print the third line of README.md", "answers": ["sed -n '3p' README.md"]}
+{"id": 182, "family": 7, "question": "reverse each line of manifest.txt", "answers": ["rev manifest.txt"]}
+{"id": 780, "family": 31, "question": "print printable strings in data.json", "answers": ["strings data.json"]}
+{"id": 512, "family": 20, "question": "print the third line of output.txt", "answers": ["sed -n '3p' output.txt"]}
+{"id": 930, "family": 37, "question": "move data.json into archive/", "answers": ["mv data.json archive/"]}
+{"id": 736, "family": 29, "question": "base64 encode error.log", "answers": ["base64 error.log"]}
+{"id": 739, "family": 29, "question": "base64 encode metrics.csv", "answers": ["base64 metrics.csv"]}
+{"id": 3, "family": 0, "question": "show the first 7 lines of src/main.py", "answers": ["head -n 7 src/main.py"]}
+{"id": 908, "family": 36, "question": "delete users.csv with confirmation", "answers": ["rm -i users.csv"]}
+{"id": 161, "family": 6, "question": "show error.log backwards by line", "answers": ["tac error.log"]}
+{"id": 445, "family": 17, "question": "show line numbers for matches of failed in test.sh", "answers": ["grep -n failed test.sh"]}
+{"id": 931, "family": 37, "question": "move events.log into archive/", "answers": ["mv events.log archive/"]}
+{"id": 998, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing lib/app.js", "answers": ["tar -czf out.tar.gz lib/app.js"]}
+{"id": 955, "family": 38, "question": "copy data.json preserving timestamps and permissions to backup/", "answers": ["cp -p data.json backup/"]}
+{"id": 656, "family": 26, "question": "show filesystem capacity containing events.log in readable units", "answers": ["df -h events.log"]}
+{"id": 787, "family": 31, "question": "print printable strings in output.txt", "answers": ["strings output.txt"]}
+{"id": 899, "family": 35, "question": "set permissions on history.txt to owner read and write only", "answers": ["chmod 600 history.txt"]}
+{"id": 768, "family": 30, "question": "hex dump config.ini in canonical format", "answers": ["hexdump -C config.ini"]}
+{"id": 936, "family": 37, "question": "move error.log into archive/", "answers": ["mv error.log archive/"]}
+{"id": 698, "family": 27, "question": "compute SHA256 digest of lib/app.js", "answers": ["sha256sum lib/app.js"]}
+{"id": 117, "family": 4, "question": "count bytes in dataset.csv", "answers": ["wc -c dataset.csv"]}
+{"id": 738, "family": 29, "question": "base64 encode audit.log", "answers": ["base64 audit.log"]}
+{"id": 830, "family": 33, "question": "show inode number of data.json", "answers": ["ls -i data.json"]}
+{"id": 11, "family": 0, "question": "show the first 7 lines of error.log", "answers": ["head -n 7 error.log"]}
+{"id": 566, "family": 22, "question": "replace all foo with bar in input.dat on stdout", "answers": ["sed 's/foo/bar/g' input.dat"]}
+{"id": 257, "family": 10, "question": "sort and deduplicate manifest.txt", "answers": ["sort -u manifest.txt"]}
+{"id": 541, "family": 21, "question": "print first whitespace separated column of input.dat", "answers": ["awk '{print $1}' input.dat"]}
+{"id": 479, "family": 19, "question": "extract characters one through eight from each line of reports/daily.tsv", "answers": ["cut -c1-8 reports/daily.tsv"]}
+{"id": 963, "family": 38, "question": "copy audit.log preserving timestamps and permissions to backup/", "answers": ["cp -p audit.log backup/"]}
+{"id": 390, "family": 15, "question": "exclude lines containing debug from archive/old.txt", "answers": ["grep -v debug archive/old.txt"]}
+{"id": 394, "family": 15, "question": "exclude lines containing debug from README.md", "answers": ["grep -v debug README.md"]}
+{"id": 65, "family": 2, "question": "count lines in archive/old.txt", "answers": ["wc -l archive/old.txt"]}
+{"id": 610, "family": 24, "question": "identify file type of mail.log", "answers": ["file mail.log"]}
+{"id": 956, "family": 38, "question": "copy events.log preserving timestamps and permissions to backup/", "answers": ["cp -p events.log backup/"]}
+{"id": 696, "family": 27, "question": "compute SHA256 digest of sample.txt", "answers": ["sha256sum sample.txt"]}
+{"id": 811, "family": 32, "question": "show long listing for error.log", "answers": ["ls -l error.log"]}
+{"id": 958, "family": 38, "question": "copy users.csv preserving timestamps and permissions to backup/", "answers": ["cp -p users.csv backup/"]}
+{"id": 642, "family": 25, "question": "show disk space used by dataset.csv in human readable units", "answers": ["du -h dataset.csv"]}
+{"id": 156, "family": 6, "question": "show events.log backwards by line", "answers": ["tac events.log"]}
+{"id": 112, "family": 4, "question": "count bytes in output.txt", "answers": ["wc -c output.txt"]}
+{"id": 48, "family": 1, "question": "print the last 12 lines from lib/app.js", "answers": ["tail -n 12 lib/app.js"]}
+{"id": 773, "family": 30, "question": "hex dump lib/app.js in canonical format", "answers": ["hexdump -C lib/app.js"]}
+{"id": 93, "family": 3, "question": "count words in config.ini", "answers": ["wc -w config.ini"]}
+{"id": 505, "family": 20, "question": "print the third line of data.json", "answers": ["sed -n '3p' data.json"]}
+{"id": 521, "family": 20, "question": "print the third line of sample.txt", "answers": ["sed -n '3p' sample.txt"]}
+{"id": 141, "family": 5, "question": "display input.dat with line numbers", "answers": ["cat -n input.dat"]}
+{"id": 881, "family": 35, "question": "set permissions on events.log to owner read and write only", "answers": ["chmod 600 events.log"]}
+{"id": 925, "family": 37, "question": "move access.log into archive/", "answers": ["mv access.log archive/"]}
+{"id": 408, "family": 16, "question": "count lines matching INFO in users.csv", "answers": ["grep -c INFO users.csv"]}
+{"id": 597, "family": 23, "question": "show detailed metadata for jobs.log", "answers": ["stat jobs.log"]}
+{"id": 438, "family": 17, "question": "show line numbers for matches of failed in audit.log", "answers": ["grep -n failed audit.log"]}
+{"id": 598, "family": 23, "question": "show detailed metadata for lib/app.js", "answers": ["stat lib/app.js"]}
+{"id": 764, "family": 30, "question": "hex dump metrics.csv in canonical format", "answers": ["hexdump -C metrics.csv"]}
+{"id": 269, "family": 10, "question": "sort and deduplicate README.md", "answers": ["sort -u README.md"]}
+{"id": 551, "family": 22, "question": "replace all foo with bar in sales.csv on stdout", "answers": ["sed 's/foo/bar/g' sales.csv"]}
+{"id": 974, "family": 38, "question": "copy history.txt preserving timestamps and permissions to backup/", "answers": ["cp -p history.txt backup/"]}
+{"id": 762, "family": 30, "question": "hex dump output.txt in canonical format", "answers": ["hexdump -C output.txt"]}
+{"id": 252, "family": 10, "question": "sort and deduplicate notes.txt", "answers": ["sort -u notes.txt"]}
+{"id": 992, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing dataset.csv", "answers": ["tar -czf out.tar.gz dataset.csv"]}
+{"id": 271, "family": 10, "question": "sort and deduplicate sample.txt", "answers": ["sort -u sample.txt"]}
+{"id": 146, "family": 5, "question": "display sample.txt with line numbers", "answers": ["cat -n sample.txt"]}
+{"id": 469, "family": 18, "question": "print field two of comma separated README.md", "answers": ["cut -d, -f2 README.md"]}
+{"id": 658, "family": 26, "question": "show filesystem capacity containing users.csv in readable units", "answers": ["df -h users.csv"]}
+{"id": 405, "family": 16, "question": "count lines matching INFO in data.json", "answers": ["grep -c INFO data.json"]}
+{"id": 511, "family": 20, "question": "print the third line of error.log", "answers": ["sed -n '3p' error.log"]}
+{"id": 671, "family": 26, "question": "show filesystem capacity containing sample.txt in readable units", "answers": ["df -h sample.txt"]}
+{"id": 217, "family": 8, "question": "sort dataset.csv numerically", "answers": ["sort -n dataset.csv"]}
+{"id": 322, "family": 12, "question": "show only adjacent repeated lines once in jobs.log", "answers": ["uniq -d jobs.log"]}
+{"id": 735, "family": 29, "question": "base64 encode mail.log", "answers": ["base64 mail.log"]}
+{"id": 580, "family": 23, "question": "show detailed metadata for data.json", "answers": ["stat data.json"]}
+{"id": 216, "family": 8, "question": "sort input.dat numerically", "answers": ["sort -n input.dat"]}
+{"id": 67, "family": 2, "question": "count lines in dataset.csv", "answers": ["wc -l dataset.csv"]}
+{"id": 274, "family": 10, "question": "sort and deduplicate history.txt", "answers": ["sort -u history.txt"]}
+{"id": 410, "family": 16, "question": "count lines matching INFO in mail.log", "answers": ["grep -c INFO mail.log"]}
+{"id": 323, "family": 12, "question": "show only adjacent repeated lines once in lib/app.js", "answers": ["uniq -d lib/app.js"]}
+{"id": 824, "family": 32, "question": "show long listing for history.txt", "answers": ["ls -l history.txt"]}
+{"id": 982, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing manifest.txt", "answers": ["tar -czf out.tar.gz manifest.txt"]}
+{"id": 841, "family": 33, "question": "show inode number of input.dat", "answers": ["ls -i input.dat"]}
+{"id": 234, "family": 9, "question": "sort inventory.tsv in descending lexical order", "answers": ["sort -r inventory.tsv"]}
+{"id": 57, "family": 2, "question": "count lines in manifest.txt", "answers": ["wc -l manifest.txt"]}
+{"id": 794, "family": 31, "question": "print printable strings in README.md", "answers": ["strings README.md"]}
+{"id": 786, "family": 31, "question": "print printable strings in error.log", "answers": ["strings error.log"]}
+{"id": 863, "family": 34, "question": "make audit.log executable by owner", "answers": ["chmod u+x audit.log"]}
+{"id": 332, "family": 13, "question": "find lines containing ERROR in manifest.txt", "answers": ["grep ERROR manifest.txt"]}
+{"id": 701, "family": 28, "question": "compute MD5 checksum of sales.csv", "answers": ["md5sum sales.csv"]}
+{"id": 224, "family": 8, "question": "sort history.txt numerically", "answers": ["sort -n history.txt"]}
+{"id": 570, "family": 22, "question": "replace all foo with bar in test.sh on stdout", "answers": ["sed 's/foo/bar/g' test.sh"]}
+{"id": 704, "family": 28, "question": "compute MD5 checksum of reports/daily.tsv", "answers": ["md5sum reports/daily.tsv"]}
+{"id": 655, "family": 26, "question": "show filesystem capacity containing data.json in readable units", "answers": ["df -h data.json"]}
+{"id": 276, "family": 11, "question": "count consecutive duplicate lines in sales.csv", "answers": ["uniq -c sales.csv"]}
+{"id": 388, "family": 15, "question": "exclude lines containing debug from audit.log", "answers": ["grep -v debug audit.log"]}
+{"id": 473, "family": 18, "question": "print field two of comma separated lib/app.js", "answers": ["cut -d, -f2 lib/app.js"]}
+{"id": 167, "family": 6, "question": "show dataset.csv backwards by line", "answers": ["tac dataset.csv"]}
+{"id": 994, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing README.md", "answers": ["tar -czf out.tar.gz README.md"]}
+{"id": 746, "family": 29, "question": "base64 encode sample.txt", "answers": ["base64 sample.txt"]}
+{"id": 546, "family": 21, "question": "print first whitespace separated column of sample.txt", "answers": ["awk '{print $1}' sample.txt"]}
+{"id": 175, "family": 7, "question": "reverse each line of access.log", "answers": ["rev access.log"]}
+{"id": 907, "family": 36, "question": "delete manifest.txt with confirmation", "answers": ["rm -i manifest.txt"]}
+{"id": 623, "family": 24, "question": "identify file type of lib/app.js", "answers": ["file lib/app.js"]}
+{"id": 73, "family": 2, "question": "count lines in lib/app.js", "answers": ["wc -l lib/app.js"]}
+{"id": 663, "family": 26, "question": "show filesystem capacity containing audit.log in readable units", "answers": ["df -h audit.log"]}
+{"id": 699, "family": 27, "question": "compute SHA256 digest of history.txt", "answers": ["sha256sum history.txt"]}
+{"id": 970, "family": 38, "question": "copy test.sh preserving timestamps and permissions to backup/", "answers": ["cp -p test.sh backup/"]}
+{"id": 273, "family": 10, "question": "sort and deduplicate lib/app.js", "answers": ["sort -u lib/app.js"]}
+{"id": 686, "family": 27, "question": "compute SHA256 digest of error.log", "answers": ["sha256sum error.log"]}
+{"id": 214, "family": 8, "question": "sort metrics.csv numerically", "answers": ["sort -n metrics.csv"]}
+{"id": 363, "family": 14, "question": "ignore case when searching for warning in audit.log", "answers": ["grep -i warning audit.log"]}
+{"id": 379, "family": 15, "question": "exclude lines containing debug from reports/daily.tsv", "answers": ["grep -v debug reports/daily.tsv"]}
+{"id": 166, "family": 6, "question": "show input.dat backwards by line", "answers": ["tac input.dat"]}
+{"id": 373, "family": 14, "question": "ignore case when searching for warning in lib/app.js", "answers": ["grep -i warning lib/app.js"]}
+{"id": 854, "family": 34, "question": "make reports/daily.tsv executable by owner", "answers": ["chmod u+x reports/daily.tsv"]}
+{"id": 650, "family": 26, "question": "show filesystem capacity containing access.log in readable units", "answers": ["df -h access.log"]}
+{"id": 464, "family": 18, "question": "print field two of comma separated metrics.csv", "answers": ["cut -d, -f2 metrics.csv"]}
+{"id": 954, "family": 38, "question": "copy reports/daily.tsv preserving timestamps and permissions to backup/", "answers": ["cp -p reports/daily.tsv backup/"]}
+{"id": 947, "family": 37, "question": "move jobs.log into archive/", "answers": ["mv jobs.log archive/"]}
+{"id": 103, "family": 4, "question": "count bytes in src/main.py", "answers": ["wc -c src/main.py"]}
+{"id": 887, "family": 35, "question": "set permissions on output.txt to owner read and write only", "answers": ["chmod 600 output.txt"]}
+{"id": 978, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing src/main.py", "answers": ["tar -czf out.tar.gz src/main.py"]}
+{"id": 875, "family": 35, "question": "set permissions on access.log to owner read and write only", "answers": ["chmod 600 access.log"]}
+{"id": 81, "family": 3, "question": "count words in events.log", "answers": ["wc -w events.log"]}
+{"id": 296, "family": 11, "question": "count consecutive duplicate lines in sample.txt", "answers": ["uniq -c sample.txt"]}
+{"id": 791, "family": 31, "question": "print printable strings in input.dat", "answers": ["strings input.dat"]}
+{"id": 233, "family": 9, "question": "sort users.csv in descending lexical order", "answers": ["sort -r users.csv"]}
+{"id": 677, "family": 27, "question": "compute SHA256 digest of notes.txt", "answers": ["sha256sum notes.txt"]}
+{"id": 46, "family": 1, "question": "print the last 12 lines from sample.txt", "answers": ["tail -n 12 sample.txt"]}
+{"id": 71, "family": 2, "question": "count lines in sample.txt", "answers": ["wc -l sample.txt"]}
+{"id": 721, "family": 28, "question": "compute MD5 checksum of sample.txt", "answers": ["md5sum sample.txt"]}
+{"id": 196, "family": 7, "question": "reverse each line of sample.txt", "answers": ["rev sample.txt"]}
+{"id": 591, "family": 23, "question": "show detailed metadata for input.dat", "answers": ["stat input.dat"]}
+{"id": 370, "family": 14, "question": "ignore case when searching for warning in test.sh", "answers": ["grep -i warning test.sh"]}
+{"id": 882, "family": 35, "question": "set permissions on manifest.txt to owner read and write only", "answers": ["chmod 600 manifest.txt"]}
+{"id": 906, "family": 36, "question": "delete events.log with confirmation", "answers": ["rm -i events.log"]}
+{"id": 633, "family": 25, "question": "show disk space used by users.csv in human readable units", "answers": ["du -h users.csv"]}
+{"id": 643, "family": 25, "question": "show disk space used by config.ini in human readable units", "answers": ["du -h config.ini"]}
+{"id": 849, "family": 33, "question": "show inode number of history.txt", "answers": ["ls -i history.txt"]}
+{"id": 300, "family": 12, "question": "show only adjacent repeated lines once in access.log", "answers": ["uniq -d access.log"]}
+{"id": 565, "family": 22, "question": "replace all foo with bar in archive/old.txt on stdout", "answers": ["sed 's/foo/bar/g' archive/old.txt"]}
+{"id": 80, "family": 3, "question": "count words in data.json", "answers": ["wc -w data.json"]}
+{"id": 387, "family": 15, "question": "exclude lines containing debug from output.txt", "answers": ["grep -v debug output.txt"]}
+{"id": 127, "family": 5, "question": "display notes.txt with line numbers", "answers": ["cat -n notes.txt"]}
+{"id": 549, "family": 21, "question": "print first whitespace separated column of history.txt", "answers": ["awk '{print $1}' history.txt"]}
+{"id": 470, "family": 18, "question": "print field two of comma separated test.sh", "answers": ["cut -d, -f2 test.sh"]}
+{"id": 747, "family": 29, "question": "base64 encode jobs.log", "answers": ["base64 jobs.log"]}
+{"id": 44, "family": 1, "question": "print the last 12 lines from README.md", "answers": ["tail -n 12 README.md"]}
+{"id": 826, "family": 33, "question": "show inode number of sales.csv", "answers": ["ls -i sales.csv"]}
+{"id": 270, "family": 10, "question": "sort and deduplicate test.sh", "answers": ["sort -u test.sh"]}
+{"id": 618, "family": 24, "question": "identify file type of config.ini", "answers": ["file config.ini"]}
+{"id": 352, "family": 14, "question": "ignore case when searching for warning in notes.txt", "answers": ["grep -i warning notes.txt"]}
+{"id": 867, "family": 34, "question": "make dataset.csv executable by owner", "answers": ["chmod u+x dataset.csv"]}
+{"id": 367, "family": 14, "question": "ignore case when searching for warning in dataset.csv", "answers": ["grep -i warning dataset.csv"]}
+{"id": 99, "family": 3, "question": "count words in history.txt", "answers": ["wc -w history.txt"]}
+{"id": 389, "family": 15, "question": "exclude lines containing debug from metrics.csv", "answers": ["grep -v debug metrics.csv"]}
+{"id": 94, "family": 3, "question": "count words in README.md", "answers": ["wc -w README.md"]}
+{"id": 990, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing archive/old.txt", "answers": ["tar -czf out.tar.gz archive/old.txt"]}
+{"id": 344, "family": 13, "question": "find lines containing ERROR in README.md", "answers": ["grep ERROR README.md"]}
+{"id": 781, "family": 31, "question": "print printable strings in events.log", "answers": ["strings events.log"]}
+{"id": 220, "family": 8, "question": "sort test.sh numerically", "answers": ["sort -n test.sh"]}
+{"id": 159, "family": 6, "question": "show inventory.tsv backwards by line", "answers": ["tac inventory.tsv"]}
+{"id": 964, "family": 38, "question": "copy metrics.csv preserving timestamps and permissions to backup/", "answers": ["cp -p metrics.csv backup/"]}
+{"id": 348, "family": 13, "question": "find lines containing ERROR in lib/app.js", "answers": ["grep ERROR lib/app.js"]}
+{"id": 983, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing users.csv", "answers": ["tar -czf out.tar.gz users.csv"]}
+{"id": 714, "family": 28, "question": "compute MD5 checksum of metrics.csv", "answers": ["md5sum metrics.csv"]}
+{"id": 163, "family": 6, "question": "show audit.log backwards by line", "answers": ["tac audit.log"]}
+{"id": 825, "family": 33, "question": "show inode number of access.log", "answers": ["ls -i access.log"]}
+{"id": 777, "family": 31, "question": "print printable strings in notes.txt", "answers": ["strings notes.txt"]}
+{"id": 6, "family": 0, "question": "show the first 7 lines of events.log", "answers": ["head -n 7 events.log"]}
+{"id": 890, "family": 35, "question": "set permissions on archive/old.txt to owner read and write only", "answers": ["chmod 600 archive/old.txt"]}
+{"id": 828, "family": 33, "question": "show inode number of src/main.py", "answers": ["ls -i src/main.py"]}
+{"id": 284, "family": 11, "question": "count consecutive duplicate lines in inventory.tsv", "answers": ["uniq -c inventory.tsv"]}
+{"id": 603, "family": 24, "question": "identify file type of src/main.py", "answers": ["file src/main.py"]}
+{"id": 459, "family": 18, "question": "print field two of comma separated inventory.tsv", "answers": ["cut -d, -f2 inventory.tsv"]}
+{"id": 225, "family": 9, "question": "sort access.log in descending lexical order", "answers": ["sort -r access.log"]}
+{"id": 429, "family": 17, "question": "show line numbers for matches of failed in reports/daily.tsv", "answers": ["grep -n failed reports/daily.tsv"]}
+{"id": 986, "family": 39, "question": "create a gzip compressed tar archive named out.tar.gz containing error.log", "answers": ["tar -czf out.tar.gz error.log"]}
+{"id": 718, "family": 28, "question": "compute MD5 checksum of config.ini", "answers": ["md5sum config.ini"]}
+{"id": 665, "family": 26, "question": "show filesystem capacity containing archive/old.txt in readable units", "answers": ["df -h archive/old.txt"]}
+{"id": 733, "family": 29, "question": "base64 encode users.csv", "answers": ["base64 users.csv"]}
+{"id": 203, "family": 8, "question": "sort src/main.py numerically", "answers": ["sort -n src/main.py"]}
+{"id": 574, "family": 22, "question": "replace all foo with bar in history.txt on stdout", "answers": ["sed 's/foo/bar/g' history.txt"]}
+{"id": 27, "family": 1, "question": "print the last 12 lines from notes.txt", "answers": ["tail -n 12 notes.txt"]}
+{"id": 616, "family": 24, "question": "identify file type of input.dat", "answers": ["file input.dat"]}
+{"id": 517, "family": 20, "question": "print the third line of dataset.csv", "answers": ["sed -n '3p' dataset.csv"]}
+{"id": 238, "family": 9, "question": "sort audit.log in descending lexical order", "answers": ["sort -r audit.log"]}
+{"id": 223, "family": 8, "question": "sort lib/app.js numerically", "answers": ["sort -n lib/app.js"]}
+{"id": 95, "family": 3, "question": "count words in test.sh", "answers": ["wc -w test.sh"]}
+{"id": 30, "family": 1, "question": "print the last 12 lines from data.json", "answers": ["tail -n 12 data.json"]}
+{"id": 32, "family": 1, "question": "print the last 12 lines from manifest.txt", "answers": ["tail -n 12 manifest.txt"]}
+{"id": 432, "family": 17, "question": "show line numbers for matches of failed in manifest.txt", "answers": ["grep -n failed manifest.txt"]}
+{"id": 604, "family": 24, "question": "identify file type of reports/daily.tsv", "answers": ["file reports/daily.tsv"]}
+{"id": 89, "family": 3, "question": "count words in metrics.csv", "answers": ["wc -w metrics.csv"]}
+{"id": 558, "family": 22, "question": "replace all foo with bar in users.csv on stdout", "answers": ["sed 's/foo/bar/g' users.csv"]}
+{"id": 913, "family": 36, "question": "delete audit.log with confirmation", "answers": ["rm -i audit.log"]}
+{"id": 758, "family": 30, "question": "hex dump users.csv in canonical format", "answers": ["hexdump -C users.csv"]}
+{"id": 692, "family": 27, "question": "compute SHA256 digest of dataset.csv", "answers": ["sha256sum dataset.csv"]}
+{"id": 104, "family": 4, "question": "count bytes in reports/daily.tsv", "answers": ["wc -c reports/daily.tsv"]}
+{"id": 754, "family": 30, "question": "hex dump reports/daily.tsv in canonical format", "answers": ["hexdump -C reports/daily.tsv"]}
+{"id": 142, "family": 5, "question": "display dataset.csv with line numbers", "answers": ["cat -n dataset.csv"]}
+{"id": 228, "family": 9, "question": "sort src/main.py in descending lexical order", "answers": ["sort -r src/main.py"]}
+{"id": 250, "family": 10, "question": "sort and deduplicate access.log", "answers": ["sort -u access.log"]}
+{"id": 281, "family": 11, "question": "count consecutive duplicate lines in events.log", "answers": ["uniq -c events.log"]}
+{"id": 759, "family": 30, "question": "hex dump inventory.tsv in canonical format", "answers": ["hexdump -C inventory.tsv"]}
+{"id": 25, "family": 1, "question": "print the last 12 lines from access.log", "answers": ["tail -n 12 access.log"]}
+{"id": 114, "family": 4, "question": "count bytes in metrics.csv", "answers": ["wc -c metrics.csv"]}
+{"id": 654, "family": 26, "question": "show filesystem capacity containing reports/daily.tsv in readable units", "answers": ["df -h reports/daily.tsv"]}
