@@ -104,6 +104,9 @@ def select_provider(saved, channel, setup=False, status=False):
                 print(reason, file=sys.stderr)
         if status:
             print("Ready:", selected["provider"] if selected else "none")
+            if selected and selected["provider"] == "gpupipeline":
+                print("Requested model:", ascii(selected["model"]))
+                print("Socket:", ascii(selected["socket"]))
             if names:
                 print("Local models:", ", ".join(names))
             return selected
@@ -233,6 +236,12 @@ def main():
     stream = sys.stdin.buffer.read().decode().split("\0")
     session, history = stream[0].split(), stream[1:]
     history = policy.context(args, history, int(depth))
+    # An exact current-directory listing needs no history or inference.
+    if " ".join(args) in {"show files", "list files"}:
+        kind, argv = policy.classify("ls", args)
+        if kind != "safe":
+            return 127
+        return execute(kind, argv, session, channel)
     if " ".join(args).strip().casefold().rstrip(".!") in {
         "not quite",
         "try again",
@@ -249,6 +258,13 @@ def main():
     # Preserve word boundaries for quoted paths while sending one request string.
     prompt = args[0] if len(args) == 1 else shlex.join(args)
     raw = providers.infer(selected, messages(prompt, system(), version, history))
+    if not raw.strip():
+        print(
+            f"zshart unavailable: {selected['provider']} returned an empty response. "
+            "Check the requested model and socket with zshart-config status.",
+            file=sys.stderr,
+        )
+        return 127
     answer = policy.correct_typo(args, clean_answer(raw))
     # Limit this precise content search to regular files in the current
     # directory. Never execute a generated find expression or shell pipeline.
@@ -327,6 +343,10 @@ def main():
             if show:
                 print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
                 return 127
+    return execute(kind, argv, session, channel)
+
+
+def execute(kind, argv, session, channel):
     print("zshart →", shlex.join(argv), file=sys.stderr)
     if not approve(kind, argv, session, int(channel)):
         return 127

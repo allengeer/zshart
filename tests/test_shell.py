@@ -139,7 +139,7 @@ class Shell(unittest.TestCase):
         self.assertIn("suggestion only", self.runline("zzlist"))
         self.assertFalse((self.d / "surprise").exists())
         self.predict("")
-        self.assertIn("unavailable", self.runline("zzlist"))
+        self.assertIn("gpupipeline returned an empty response", self.runline("zzlist"))
 
     def test_default_model_and_override(self):
         self.predict("pwd")
@@ -292,3 +292,17 @@ class Shell(unittest.TestCase):
         self.assertFalse((self.d / "requests").exists())
         config.chmod(0o600)
         self.assertIn("zshart →", self.runline("zzwhere"))
+
+    def test_local_listing_after_typo(self):
+        self.predict("ls -l")
+        self.assertIn("zshart → /bin/ls -l", self.runline("lss -l"))
+        self.predict("ls > surprise")
+        for request in ("show files", "list files", r"show\ files"):
+            result = self.runline(request)
+            self.assertIn("zshart → /bin/ls", result)
+            self.assertIn("prediction", result)
+        self.assertEqual(len((self.d / "requests").read_text().splitlines()), 1)
+        self.assertIn("declined unsupported", self.runline("show files elsewhere"))
+        self.assertFalse((self.d / "surprise").exists())
+        (self.d / "files").symlink_to("missing")
+        self.assertNotIn("zshart →", self.runline("show files"))
