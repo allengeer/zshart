@@ -1,5 +1,9 @@
 #!/bin/zsh -f
 # Homebrew links this launcher into its bin directory.
+if [[ $1 == --version ]]; then
+  print -r -- 'zshart 0.2.2'
+  exit 0
+fi
 prefix=${0:a:h:h}
 root="$prefix/share/zshart"
 if [[ -f ${0:A:h}/zshart.zsh ]]; then
