@@ -1,3 +1,4 @@
+import os
 import hashlib
 import json
 import subprocess
@@ -17,9 +18,11 @@ class PackageTests(unittest.TestCase):
     def test_cask_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            archive = build(root)
-            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-            self.assertIn(f'sha256 "{digest}"', CASK.read_text())
+            release = os.environ.get("ZSHART_RELEASE_ZIP")
+            archive = Path(release).resolve() if release else build(root)
+            if release:
+                digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                self.assertIn(f'sha256 "{digest}"', CASK.read_text())
             with ZipFile(archive) as package:
                 files = [
                     "zshart.zsh",
@@ -48,6 +51,14 @@ class PackageTests(unittest.TestCase):
                     package.read("bin/zshart"), (ROOT / "zshart").read_bytes()
                 )
                 package.extractall(root)
+            helper = root / "zshart/AppleProvider"
+            helper.chmod(0o755)
+            if release:
+                subprocess.run(["codesign", "--verify", "--strict", helper], check=True)
+            probe = subprocess.run([helper, "probe"], capture_output=True, timeout=15)
+            self.assertIn(probe.returncode, (0, 1), probe.stderr)
+            if probe.returncode == 0:
+                self.assertEqual(probe.stdout.strip(), b"ready")
             self.check_onboarding(root, archive)
             blob = root / "blobs" / ("sha256-" + "a" * 64)
             blob.parent.mkdir()
@@ -78,20 +89,34 @@ class PackageTests(unittest.TestCase):
                 thread = threading.Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
-                    result = subprocess.run(
-                        [sys.executable, "-I", "helper.py", "config", "status", "1"],
-                        cwd=root / "zshart",
-                        env={
-                            "HOME": tmp,
-                            "GPU_PYTHON": "/missing",
-                            "ZSHART_OLLAMA_PORT": str(server.server_port),
-                        },
-                        timeout=10,
-                        capture_output=True,
-                        text=True,
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn("Ready: ollama", result.stdout)
+
+                    def check_provider(provider):
+                        result = subprocess.run(
+                            [
+                                sys.executable,
+                                "-I",
+                                "helper.py",
+                                "config",
+                                "status",
+                                "1",
+                            ],
+                            cwd=root / "zshart",
+                            env={
+                                "HOME": tmp,
+                                "GPU_PYTHON": "/missing",
+                                "ZSHART_OLLAMA_PORT": str(server.server_port),
+                            },
+                            timeout=10,
+                            capture_output=True,
+                            text=True,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(f"Ready: {provider}", result.stdout)
+
+                    if probe.returncode == 0:
+                        check_provider("apple")
+                    helper.rename(root / "disabled-helper")
+                    check_provider("ollama")
                 finally:
                     server.shutdown()
                     thread.join()
@@ -139,7 +164,7 @@ class PackageTests(unittest.TestCase):
         invoke(hook)
         self.assertEqual(rc.read_bytes().count(b"# >>> zshart >>>"), 1)
         version = subprocess.check_output([str(cli), "--version"], env=env, text=True)
-        self.assertEqual(version.strip(), "zshart 0.2.2")
+        self.assertEqual(version.strip(), "zshart 0.2.3")
         diagnosis = subprocess.run(
             [str(cli), "doctor"],
             env=dict(env, ZSHART_OLLAMA_PORT="1"),

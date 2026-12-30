@@ -94,9 +94,10 @@ To remove the test build, run `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask lo
 
 ### Publish a release
 
-1. Update the version in `Casks/zshart.rb` and run `python3 package_cask.py "$(mktemp -d)"`. If the checksum changes, update the cask with the printed SHA-256 and rerun the command in a fresh directory.
-2. Upload the verified `zshart.zip` unchanged to the matching [allengeer/zshart release](https://github.com/allengeer/zshart/releases), tagged `v<version>`.
-3. Copy the matching `Casks/zshart.rb` into `Casks/zshart.rb` in [allengeer/brews](https://github.com/allengeer/brews) and publish the tap update.
+1. Update the version in the launcher, package test and cask. Set `ZSHART_SIGN_IDENTITY` to the Developer ID Application identity and run `python3 package_cask.py "$build"` in a fresh build directory. Copy the printed SHA-256 into the cask. Signing timestamps change the checksum on each build.
+2. Submit that ZIP with `xcrun notarytool submit "$build/zshart.zip" --wait` using your Apple credentials. Require acceptance and run `ZSHART_RELEASE_ZIP="$build/zshart.zip" python3 -m unittest discover -s tests`. On an Apple Intelligence enabled Mac, verify the extracted AppleProvider returns `ready` for `probe`.
+3. Upload the verified `zshart.zip` unchanged to the matching [allengeer/zshart release](https://github.com/allengeer/zshart/releases), tagged `v<version>`.
+4. Copy the matching `Casks/zshart.rb` into `Casks/zshart.rb` in [allengeer/brews](https://github.com/allengeer/brews) and publish the tap update.
 
 ## Try the trained model on this Mac
 

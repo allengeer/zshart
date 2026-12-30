@@ -1,5 +1,6 @@
-"""Build a reproducible runtime-only release and optional local test tap."""
+"""Build a signed runtime-only release and optional local test tap."""
 
+import os
 import hashlib
 import re
 import sys
@@ -21,7 +22,7 @@ FILES = (
 )
 
 
-def build(out):
+def build(out, identity=None):
     out.mkdir(parents=True, exist_ok=True)
     archive = out / "zshart.zip"
     with tempfile.TemporaryDirectory() as tmp, ZipFile(archive, "x") as bundle:
@@ -34,8 +35,6 @@ def build(out):
                 "-O",
                 "-target",
                 "arm64-apple-macosx13.0",
-                "-Xlinker",
-                "-no_uuid",
                 "AppleProvider.swift",
                 "-o",
                 str(binary),
@@ -43,6 +42,23 @@ def build(out):
             cwd=ROOT,
             check=True,
         )
+        if identity:
+            subprocess.run(
+                [
+                    "codesign",
+                    "--force",
+                    "--timestamp",
+                    "--options",
+                    "runtime",
+                    "--sign",
+                    identity,
+                    str(binary),
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["codesign", "--verify", "--strict", str(binary)], check=True
+            )
         entry = ZipInfo("zshart/AppleProvider")
         entry.external_attr = 0o100755 << 16
         bundle.writestr(entry, binary.read_bytes())
@@ -57,12 +73,13 @@ def build(out):
 
 
 if __name__ == "__main__":
-    archive = build(Path(sys.argv[1]).resolve())
+    local = sys.argv[2:] == ["--local"]
+    identity = None if local else os.environ["ZSHART_SIGN_IDENTITY"]
+    archive = build(Path(sys.argv[1]).resolve(), identity)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     print(archive, digest)
     source = CASK.read_text()
-    if f'sha256 "{digest}"' not in source:
-        sys.exit("Update Casks/zshart.rb with the printed checksum before release")
+    source = re.sub(r'sha256 "[a-f0-9]{64}"', f'sha256 "{digest}"', source)
     if sys.argv[2:] == ["--local"]:
         tap = archive.parent / "tap/Casks"
         tap.mkdir(parents=True)
