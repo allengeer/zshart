@@ -389,3 +389,7 @@ mkdir -p "artifacts/$m"
 ## Multi-stage regression tests
 
 Run `python multistage.py --run --write artifacts/plans.jsonl` from the test environment with a fresh output filename. Use `python live_multistage.py` for the interactive sample. See [case coverage and validation](results/multistage.md).
+
+### Offline structured-intent tuning
+
+The [MLX pilot](results/intent-pilot.md) compares a fresh LoRA and a continuation of V3 with the same training settings. See the [synthetic corpus and reproduction guide](results/intent-data.md) and [evaluation gates](results/intent-pilot-plan.md). Training and scoring are separate from the installed runtime. Neither step changes GPUPipeline aliases or executes model predictions.
