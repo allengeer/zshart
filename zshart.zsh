@@ -163,9 +163,29 @@ command_not_found_handler() {
   _za_sync
   (( _za_disabled || _za_persistent )) && return 127
   [[ -t 0 && -t 1 && -t 2 ]] || return 127
+  # Zsh parses the reserved word time before invoking this handler.
+  # Restore it only for a missing 'in' command in a time question.
+  if [[ $1 == in && $# -ge 2 && $_za_pending =~ '^[[:space:]]*time[[:space:]]+in[[:space:]]+' ]]; then
+    set -- time "$@"
+  fi
   printf '%s\0' "${(j: :)_za_grants}" "privacy:${(j: :)_za_privacy}" "${_za_history[@]}" |
     "$_za_py" -I "$_za_root/helper.py" run-scoped "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
 }
+
+# Keep who flags, operands, pipes and existing definitions native.
+if (( ! $+functions[who] && ! $+aliases[who] )); then
+  function who {
+    _za_sync
+    local phrase="$*"
+    local query='^(logged in last[?]?|last (edited|modified|changed) .+)$'
+    if [[ -t 0 && -t 1 && -t 2 && ${(L)phrase} =~ $query && ! -e $1 && ! -L $1 ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      command_not_found_handler who "$@"
+    else
+      command who "$@"
+    fi
+  }
+fi
 
 # Zsh resolves "where" before command_not_found_handler. Only intercept
 # location questions at the interactive prompt. Preserve custom definitions.
@@ -231,8 +251,13 @@ if (( ! $+aliases[what] )) && { (( ! $+functions[what] )) ||
     [[ ${functions_source[what]-} == */zshart.zsh && ${functions[what]} == *'command_not_found_handler what '* ]]; }; then
   function what {
     _za_sync
-    local question='^(ports does [a-z0-9_][a-z0-9_.-]* listen on|processes use port [0-9]{1,5}|(time is it|year is it) in (tokyo|london|chicago|sydney|utc|[a-z_]+(/[a-z_+-]+){1,2}))$'
+    local question='^(ports does [a-z0-9_][a-z0-9_.-]* listen on|processes use port [0-9]{1,5}|(time is it|year is it) in (china|beijing|shanghai|tokyo|london|chicago|sydney|utc|[a-z_]+(/[a-z_+-]+){1,2}))$'
     local phrase="$*"
+    if [[ -t 0 && -t 1 && -t 2 && $1 == user && $2 == last && ( $3 == edited || $3 == modified || $3 == changed ) && $# -ge 4 && ! -e user && ! -L user ]] &&
+        (( ! _za_disabled && ! _za_persistent )); then
+      command_not_found_handler what "$@"
+      return $?
+    fi
     if [[ -t 0 && -t 1 && -t 2 && ( ${(L)phrase} =~ $question ||
           ( $# == 3 && ${(L)1} == time && ( ${(L)2} == is || ${(L)2} == id ) && ${(L)3} == it ) ) ]] &&
         (( ! _za_disabled && ! _za_persistent )); then

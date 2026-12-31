@@ -1,7 +1,10 @@
 """Fixed read-only operations selected by the user's words, never by model output."""
 
 import os
+import pwd
 import re
+import stat
+import time
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +21,9 @@ PROCESSES = (
     "what ports does {} listen on",
 )
 ZONES = {
+    "china": "Asia/Shanghai",
+    "beijing": "Asia/Shanghai",
+    "shanghai": "Asia/Shanghai",
     "tokyo": "Asia/Tokyo",
     "london": "Europe/London",
     "chicago": "America/Chicago",
@@ -25,6 +31,7 @@ ZONES = {
     "utc": "UTC",
 }
 CLOCK = {
+    "time in {}": "%H:%M:%S %Z (%z)",
     "what time is it in {}": "%H:%M:%S %Z",
     "show today's date in {}": "%Y-%m-%d",
     "convert noon to {} time": None,
@@ -53,7 +60,11 @@ def clock(text):
         if zone_name != "UTC" and not re.fullmatch(
             r"[A-Za-z_]+(?:/[A-Za-z_+-]+){1,2}", zone_name
         ):
-            continue
+            print(
+                "zshart: unknown time zone. Try a region/city such as Asia/Shanghai.",
+                file=sys.stderr,
+            )
+            return 127
         try:
             zone = ZoneInfo(zone_name)
         except ZoneInfoNotFoundError:
@@ -122,8 +133,91 @@ def child_name(name):
     return bool(re.fullmatch(r"[\w.][\w. -]{0,254}", name) and name not in (".", ".."))
 
 
-def handle(args, review):
+LOGIN = re.compile(r"(?:who|whoss) logged in last[?]?", re.I)
+EDITOR = re.compile(
+    r"(?:who|(?:what+|which|the) user) (?:last (?:edited|modified|changed)|(?:edited|modified|changed) last) (.+)",
+    re.I,
+)
+
+
+def login_summary(output):
+    for line in output.splitlines():
+        match = re.match(
+            r"^(\S+)\s+(console|tty[\w.-]*|pts/\d+)\s+.*?\b((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) +[A-Z][a-z]{2} +\d{1,2} +\d{4} +\d{2}:\d{2})\b",
+            line,
+        )
+        if match and match[1].isprintable():
+            return f"Latest recorded session: {match[1]} on {match[2]}, {match[3]} (local time)"
+    return None
+
+
+def account_question(text, history):
+    first = text.split(" ", 1)[0]
+    if (
+        first.lower() in {"whatt", "whoss", "whendid"}
+        and os.path.lexists(first)
+        and (
+            LOGIN.fullmatch(text)
+            or EDITOR.fullmatch(text)
+            or text.lower().startswith("whendid they log in")
+        )
+    ):
+        print("zshart: protected filesystem name", file=sys.stderr)
+        return 127
+    follow = re.fullmatch(r"when *did they log in[?]?", text, re.I)
+    if follow and not (history and LOGIN.fullmatch(history[-1].strip())):
+        print("zshart: which login? Ask 'who logged in last'.", file=sys.stderr)
+        return 127
+    if follow or LOGIN.fullmatch(text):
+        result = subprocess.run(
+            ["/usr/bin/last", "-y", "-20"],
+            env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=5,
+            check=True,
+        )
+        answer = login_summary(result.stdout)
+        print(
+            answer
+            or "zshart: no recognizable console or terminal session in recent records"
+        )
+        return 0 if answer else 127
+    match = EDITOR.fullmatch(text)
+    if not match:
+        return None
+    target = Path(match[1])
+    try:
+        info = target.lstat()
+    except OSError:
+        print("zshart: cannot inspect that path", file=sys.stderr)
+        return 127
+    if not stat.S_ISREG(info.st_mode):
+        print(
+            "zshart: specify a regular file, not a link or directory", file=sys.stderr
+        )
+        return 127
+    try:
+        owner = pwd.getpwuid(info.st_uid).pw_name
+    except KeyError:
+        owner = str(info.st_uid)
+    print("Last editor unknown. File ownership does not identify the editor.")
+    print("Owner:", owner)
+    print(
+        "Modified:",
+        datetime.fromtimestamp(info.st_mtime)
+        .astimezone()
+        .isoformat(timespec="seconds"),
+    )
+    return 0
+
+
+def handle(args, review, history=()):
     text = " ".join(args)
+    result = account_question(text, history)
+    if result is not None:
+        return result
     result = clock(text)
     if result is not None:
         return result
@@ -226,3 +320,61 @@ def handle(args, review):
         print("zshart: integrity check requires a ZIP or gzip file", file=sys.stderr)
         return 127
     return None
+
+
+def snapshot(fd):
+    """Poll direct regular files through the approved directory descriptor."""
+    entries = {}
+    with os.scandir(fd) as listing:
+        for item in listing:
+            try:
+                info = item.stat(follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            if stat.S_ISREG(info.st_mode):
+                entries[item.name] = (info.st_ino, info.st_mtime_ns, info.st_size)
+    return entries
+
+
+def watch(text, confirm):
+    match = re.fullmatch(
+        r"(?:live view of files being (?:edited|changed) in|watch (?:file )?changes in|watch files in) (.+)",
+        text,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    folder = Path(match[1]).absolute()
+    if folder.is_symlink() or not folder.is_dir():
+        print("zshart: specify an existing directory, not a symlink", file=sys.stderr)
+        return 127
+    fd = os.open(folder, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        if not confirm(["zshart-ask", "watch changes in " + str(folder)]):
+            return 127
+        previous = snapshot(fd)
+        print(
+            "Watching",
+            ascii(str(folder)),
+            "once per second. Ctrl-C to stop.",
+            flush=True,
+        )
+        while True:
+            time.sleep(1)
+            current = snapshot(fd)
+            for name in sorted(previous.keys() | current.keys()):
+                if previous.get(name) == current.get(name):
+                    continue
+                action = (
+                    "created"
+                    if name not in previous
+                    else "removed"
+                    if name not in current
+                    else "modified"
+                )
+                print(time.strftime("%H:%M:%S"), action, ascii(name), flush=True)
+            previous = current
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        os.close(fd)

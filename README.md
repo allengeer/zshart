@@ -132,7 +132,13 @@ These phrases use fixed local operations before inference. Zshart never sends th
 | `list contents of backup.zip`, `verify integrity of backup.zip`, `calculate checksum of backup.zip` | Offer listing, ZIP or gzip integrity checks, or SHA-256. No extraction. |
 | `extract column two from notes.txt`, `convert notes.txt to uppercase` | Ask before displaying the second whitespace-delimited field or uppercase text. Files stay unchanged. |
 | `show extended attributes of notes.txt`, `check if I can write to notes.txt` | Ask to list attribute names or report write access without writing. |
-| `what time is it in Tokyo`, `convert noon to Europe/Paris time` | Use local time zone data. Noon means today at 12 in your current zone. Use UTC, Chicago, London, Sydney, Tokyo or a region/city identifier. |
+| `what time is it in Tokyo`, `convert noon to Europe/Paris time` | Use local time zone data. Noon means today at 12 in your current zone. Use UTC, Chicago, London, Sydney, Tokyo, China, Beijing, Shanghai or a region/city identifier. |
+
+Ask `who logged in last` to see the newest recognizable terminal or console session in the last 20 local records. An immediate `when did they log in` follow-up checks the latest records again when filtered history is enabled. Opening a new terminal can create a session. Native `who` flags still work. Use `who last edited .zshrc` to check owner and modification time locally. Neither field establishes who edited a file.
+
+The shorthand `time in china` uses Asia/Shanghai. Zsh reserves `time` and can also print an elapsed-time line. Use `zshart-ask time in china` for just the clock. Ordinary timing commands such as `time ls` stay native.
+
+For `live view of files being edited in /var/log` or `zshart-ask watch changes in /var/log`, approve a local directory watch. It checks direct regular files once a second for creation, removal and changes to size, modification time or inode. It prints escaped filenames without reading contents. Brief changes between polls can be missed. Press Ctrl-C to stop. Model-generated `tail` commands targeting directories are declined even with an existing grant.
 
 Direct file operations accept a single literal child name without symlinks or leading dashes. Reviewed commands require one-time confirmation. Suggestion mode displays these commands instead. This feature does not enable generated shell chains, script execution, or process termination.
 

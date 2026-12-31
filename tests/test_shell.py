@@ -129,6 +129,95 @@ class Shell(unittest.TestCase):
         self.assertIn(str(self.d), self.runline("pwd"))
         self.assertFalse((self.d / "requests").exists())
 
+    def test_last_editor(self):
+        (self.d / ".zshrc").write_text("private example")
+        for phrase in (
+            "whatt user last edited .zshrc",
+            "the user last edited .zshrc",
+            "what user last edited .zshrc",
+            "who last modified .zshrc",
+        ):
+            out = self.runline(phrase)
+            self.assertIn("Last editor unknown", out)
+            self.assertIn("Owner:", out)
+            self.assertIn("Modified:", out)
+            self.assertNotIn("private example", out)
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_login_summary(self):
+        from local_requests import login_summary
+
+        fixture = (
+            "reboot    ~                         Thu Dec 31 2026 03:04\n"
+            "testuser ttys007  192.0.2.1        Thu Dec 31 2026 01:58 - 02:12\n"
+            "other    console                   Wed Dec 30 2026 11:27\n"
+        )
+        self.assertEqual(
+            login_summary(fixture),
+            "Latest recorded session: testuser on ttys007, Thu Dec 31 2026 01:58 (local time)",
+        )
+        self.assertIsNone(login_summary("wtmp begins Thu Dec 31 2026 01:00"))
+
+    def test_recent_login(self):
+        self.assertIn("which login", self.runline("whendid they log in"))
+        for phrase in (
+            "who logged in last",
+            "whoss logged in last",
+            "whendid they log in",
+        ):
+            out = self.runline(phrase)
+            self.assertRegex(out, "Latest recorded session|no recognizable console")
+            self.assertNotIn("whoami", out)
+        self.assertNotIn("zshart", self.runline("who -q"))
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_time_keyword(self):
+        self.predict("ls -a wrong")
+        for phrase in (
+            "time in china",
+            "time  in   Beijing",
+            "time in Asia/Shanghai",
+            "what time is it in China",
+            "zshart-ask time in shanghai",
+        ):
+            out = self.runline(phrase)
+            self.assertRegex(out, r"\d{2}:\d{2}:\d{2} CST")
+            self.assertNotIn("Run /", out)
+        self.assertIn("unknown time zone", self.runline("time in Atlantis"))
+        self.assertIn("native-ok", self.runline("time print native-ok"))
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_directory_watch(self):
+        logs = self.d / "log files"
+        logs.mkdir()
+        f = logs / "sample.log"
+        f.write_text("initial")
+        self.z.sendline("live view of files being edited in log files")
+        self.z.expect_exact("n cancel")
+        self.z.sendline("y")
+        self.z.expect_exact("Ctrl-C to stop.")
+        f.write_text("private sample contents")
+        self.z.expect_exact("modified 'sample.log'")
+        self.assertNotIn("private sample contents", self.z.before)
+        f.unlink()
+        self.z.expect_exact("removed 'sample.log'")
+        self.z.sendcontrol("c")
+        self.z.expect_exact("READY> ")
+        self.assertNotIn("Traceback", self.z.before)
+        self.assertIn("still-alive", self.runline("print still-alive"))
+        self.assertFalse((self.d / "requests").exists())
+        self.assertIn(
+            "suggestion only",
+            self.runline("ZSHART_SUGGESTIONS=on zshart-ask watch changes in log files"),
+        )
+
+    def test_directory_tail_declined(self):
+        (self.d / "logs").mkdir()
+        self.predict("tail -f logs")
+        self.assertIn("tail needs a file", self.runline("zzfollow logs"))
+        self.predict("sudo tail -f logs")
+        self.assertIn("tail needs a file", self.runline("zzfollow logs"))
+
     def test_local_inspection(self):
         self.assertIn("PID PPID", self.runline("show processes named zsh"))
         self.assertIn("No running process", self.runline("is zzzzzexample running"))
