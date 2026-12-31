@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent
 # Isolated Python omits the script directory. Load only the installed siblings.
 sys.path.insert(0, str(ROOT))
 from dataset import build_request  # noqa: E402
+import workflow  # noqa: E402
+import fallback  # noqa: E402
 import local_requests  # noqa: E402
 import policy  # noqa: E402
 import providers  # noqa: E402
@@ -207,12 +209,51 @@ def configure(action, channel):
     return 0
 
 
-def approve(kind, argv, session, channel):
+def still_current(before, paths):
+    if settings.load().get("disabled") or policy.fingerprint(paths) != before:
+        print("zshart: request cancelled. Target or settings changed.", file=sys.stderr)
+        return False
+    return True
+
+
+def preview(action, risk, provider="local"):
+    print(
+        f"Zshart preview · Provider: {ascii(provider)} · Risk: {risk}", file=sys.stderr
+    )
+    print("Action:", action, file=sys.stderr)
+    if settings.effective(settings.load())["suggestions"] == "on":
+        return False
+    choice = ask("[y run / e edit / n cancel]").lower()
+    if choice == "e":
+        raise SystemExit(125)
+    return choice == "y" and not settings.load().get("disabled")
+
+
+def confirm_cd(command, target):
+    paths = [target]
+    before = policy.fingerprint(paths)
+    if os.getenv("ZSHART_PREVIEW") == "1":
+        yes = preview(command, "change directory")
+    else:
+        yes = ask(f"Run {command}? [y once / n cancel]").lower() == "y"
+    return yes and still_current(before, paths)
+
+
+def approve(kind, argv, session, channel, provider="local"):
+    if settings.load().get("disabled"):
+        return False
+    paths = argv[1:]
+    if os.getenv("ZSHART_PREVIEW") == "1":
+        before = policy.fingerprint(paths)
+        return preview(
+            shlex.join(argv), "low" if kind == "safe" else "approval required", provider
+        ) and still_current(before, paths)
     key = policy.grant_key(argv)
     if kind == "safe":
         return True
     if kind == "grant" and (key in session or key in policy.grants()):
         return True
+    before = policy.fingerprint(paths)
     options = "y once / n cancel"
     if kind == "grant":
         options += " / s session / a always"
@@ -221,6 +262,8 @@ def approve(kind, argv, session, channel):
             print(f"Run {shlex.join(argv)}? [{options}] ", file=out, end="", flush=True)
             choice = tty.readline().strip().lower()
     except OSError:
+        return False
+    if choice in {"y", "s", "a"} and not still_current(before, paths):
         return False
     if choice == "y":
         return True
@@ -244,6 +287,7 @@ def startup_export(name, value):
             file=sys.stderr,
         )
         return 127
+    before = policy.fingerprint([path])
     old = onboarding.read_rc(path)
     content = old or b""
     if re.search(rb"(?m)^\s*(?:export\s+)?" + name.encode() + rb"=", content):
@@ -256,6 +300,8 @@ def startup_export(name, value):
         ask(f"Append export {name}=<hidden> to {path} in plain text? [y/N]").lower()
         != "y"
     ):
+        return 127
+    if not still_current(before, [path]):
         return 127
     flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_APPEND
     if old is None:
@@ -331,44 +377,7 @@ def doctor():
 
 
 def retry_empty(selected, context):
-    print(
-        f"zshart unavailable: {selected['provider']} returned an empty response. Run zshart doctor.",
-        file=sys.stderr,
-    )
-    for provider in settings.PROVIDERS:
-        if provider == selected["provider"]:
-            continue
-        try:
-            config, names = providers.probe(provider, selected)
-        except providers.Unavailable:
-            continue
-        config = dict(config, provider=provider)
-        if len(names) > 1:
-            for index, name in enumerate(names, 1):
-                print(index, name, file=sys.stderr)
-            choice = ask("Fallback model number [blank cancels]")
-            if (
-                not choice.isascii()
-                or not choice.isdigit()
-                or not 1 <= int(choice) <= len(names)
-            ):
-                return ""
-            config["ollama_model"] = names[int(choice) - 1]
-        elif names:
-            config["ollama_model"] = names[0]
-        model = {
-            "gpupipeline": config["model"],
-            "apple": "on-device",
-            "ollama": config["ollama_model"],
-        }[provider]
-        if ask(
-            f"Resend this request and filtered history to {provider} ({model}) once? [y/N]"
-        ).lower() not in ("y", "yes"):
-            return ""
-        if settings.load().get("disabled"):
-            return ""
-        return providers.infer(config, context)
-    return ""
+    return fallback.infer(selected, context, ask, clean_answer, primary_empty=True)
 
 
 def request_scope(name, channel, local):
@@ -415,7 +424,7 @@ def volume(phrase):
         if cfg["suggestions"] == "on":
             print("zshart suggestion only:", command, file=sys.stderr)
             return 127
-        if ask(f"Run {command}? [y once / n cancel]").lower() != "y":
+        if not confirm_cd(command, target):
             return 127
         print("./" + name)
         return 0
@@ -438,7 +447,7 @@ def volume(phrase):
     if cfg["suggestions"] == "on":
         print("zshart suggestion only:", command, file=sys.stderr)
         return 127
-    if ask(f"Run {command}? [y once / n cancel]").lower() != "y":
+    if not confirm_cd(command, target):
         return 127
     if not mounted(target):
         return 127
@@ -492,6 +501,11 @@ def main():
     if op == "run-scoped" and history and history[0].startswith("privacy:"):
         local_rules = history.pop(0)[8:].split()
     depth = int(depth)
+    if args and args[0] == "zshart-plan":
+        return workflow.run(args[1:])
+    if os.getenv("ZSHART_PREVIEW") == "1" and policy.sensitive(" ".join(args)):
+        print("zshart: private or unsupported preview request", file=sys.stderr)
+        return 127
     assignments = [
         (i, arg.split("=", 1))
         for i, arg in enumerate(args)
@@ -562,7 +576,14 @@ def main():
             " ".join(args), lambda argv: confirm_local(argv, "grant")
         )
         if local_result is None:
-            local_result = local_requests.handle(args, review_local, history)
+            local_result = local_requests.handle(
+                args,
+                review_local,
+                history,
+                (lambda text: preview(text, "local inspection"))
+                if os.getenv("ZSHART_PREVIEW") == "1"
+                else None,
+            )
     except (OSError, subprocess.SubprocessError):
         print("zshart: local inspection failed", file=sys.stderr)
         return 127
@@ -650,11 +671,17 @@ def main():
         else "on-device",
     )
     context = payload["messages"]
-    raw = providers.infer(selected, context)
-    if not raw.strip():
-        raw = retry_empty(selected, context)
-        if not raw.strip():
-            return 127
+    chosen = {}
+    raw = fallback.infer(
+        selected,
+        context,
+        ask,
+        clean_answer,
+        allow_retry=not overridden,
+        on_selected=chosen.update,
+    )
+    if not raw:
+        return 127
     answer = policy.correct_typo(args, clean_answer(raw))
     kind, argv = policy.classify(answer, args)
     if argv:
@@ -705,12 +732,14 @@ def main():
             if show:
                 print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
                 return 127
-    return execute("ask" if overridden else kind, argv, session, channel)
+    return execute(
+        "ask" if overridden else kind, argv, session, channel, chosen["provider"]
+    )
 
 
-def execute(kind, argv, session, channel):
+def execute(kind, argv, session, channel, provider="local"):
     print("zshart →", shlex.join(argv), file=sys.stderr)
-    if not approve(kind, argv, session, int(channel)):
+    if not approve(kind, argv, session, int(channel), provider):
         return 127
     os.close(int(channel))
     os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
@@ -720,6 +749,8 @@ def execute(kind, argv, session, channel):
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)
     except providers.Unavailable as exc:
         print("zshart: provider unavailable:", exc, file=sys.stderr)
         sys.exit(127)

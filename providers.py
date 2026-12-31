@@ -1,6 +1,8 @@
 """Local-only inference. Probes receive settings, never request messages."""
 
 import asyncio
+from contextvars import ContextVar
+import time
 import http.client
 import json
 import os
@@ -16,11 +18,22 @@ GPU = Path.home() / "Library/Application Support/GPU Pipeline"
 APPLE = ROOT / "AppleProvider"
 
 
+deadline = ContextVar("inference_deadline", default=None)
+
+
+def remaining():
+    limit = deadline.get()
+    return float("inf") if limit is None else limit - time.monotonic()
+
+
 class Unavailable(Exception):
     pass
 
 
 def child(command, payload=None, timeout=3):
+    timeout = min(timeout, remaining())
+    if timeout <= 0:
+        raise Unavailable("timed out")
     try:
         return subprocess.run(
             command,

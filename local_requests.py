@@ -221,8 +221,22 @@ def account_question(text, history):
     return 0
 
 
-def handle(args, review, history=()):
+def handle(args, review, history=(), before_read=None):
     text = " ".join(args)
+    if (
+        before_read
+        and (
+            EDITOR.fullmatch(text)
+            or LOGIN.fullmatch(text)
+            or re.fullmatch(r"when *did they log in[?]?", text, re.I)
+            or any(operand(t, text) for t in CLOCK)
+            or any(operand(t, text) for t in PROCESSES)
+            or operand("check if I can write to {}", text)
+            or operand("count subfolders inside {}", text)
+        )
+        and not before_read(text)
+    ):
+        return 127
     result = account_question(text, history)
     if result is not None:
         return result

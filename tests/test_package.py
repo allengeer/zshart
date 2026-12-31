@@ -29,6 +29,8 @@ class PackageTests(unittest.TestCase):
                     "helper.py",
                     "policy.py",
                     "local_requests.py",
+                    "fallback.py",
+                    "workflow.py",
                     "dataset.py",
                     "providers.py",
                     "settings.py",

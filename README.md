@@ -57,7 +57,9 @@ HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask allengeer/brews/zshart
 
 ### Provider selection and first use
 
-Auto mode tries GPUPipeline with V3, then on-device Apple Intelligence, then Ollama. Status checks readiness without sending commands. An empty response can trigger an offer to retry once with another local provider. The prompt names the destination. Only an explicit yes resends the request and filtered history. The retry does not change preferences. Timeouts and mismatched model responses are never replayed. Trust your local services before enabling the extension.
+Auto mode tries GPUPipeline with V3, then on-device Apple Intelligence, then Ollama. Status checks readiness without sending commands. If inference fails, times out, reports a different model, or returns empty or malformed output, Zshart can offer another local attempt. Each resend requires explicit consent and identifies the destination and whether filtered history is included. This leaves the primary preference unchanged. Policy refusals and private overrides do not trigger retries. Trust your local services before enabling the extension.
+
+Set `ZSHART_FALLBACK=off` to disable retries. The default `auto` follows provider order and skips duplicate targets. To set an order, use `export ZSHART_FALLBACK='gpupipeline:fresh,apple,ollama:qwen:latest'` with your own local model names. The budget is three attempts including the primary and 45 seconds overall. See the [scripted comparison](results/fallback.md).
 
 On the first unresolved command, choose a model if several local Ollama models qualify. If discovery fails, supply a missing socket, alias or port when offered, disable for this shell, disable until enabled, or cancel. Cancelling returns 127 and discards pending changes. An explicit provider stays pinned.
 
@@ -145,6 +147,20 @@ For `live view of files being edited in /var/log` or `zshart-ask watch changes i
 Direct file operations accept a single literal child name without symlinks or leading dashes. Reviewed commands require one-time confirmation. Suggestion mode displays these commands instead. This feature does not enable generated shell chains, script execution, or process termination.
 
 The GPUPipeline worker uses the installation at `~/Library/Application Support/GPU Pipeline/venv/bin/python`. Set `GPU_PYTHON` to a Python interpreter with gpu_pipeline installed for another location. Set `ZSHART_SOCKET` to use a different local socket serving the v3 alias. A 20-second inference timeout, missing terminal or rejected output leaves the suggestion unexecuted. The local catalog uses an isolated offline Hugging Face cache to prevent MLX from advertising unrelated cached models before the requested model.
+
+### Preview the current line
+
+After loading Zshart, check whether a key is free with `bindkey '^X^A'`. If available, run `bindkey '^X^A' zshart-preview` to enable Ctrl-X Ctrl-A for this shell. Add that binding after the startup hook to keep it. The widget has no default shortcut. Typing alone sends nothing and Enter keeps its usual behavior.
+
+Preview reads a single line literally. Review the proposed action before running it. Edit returns to the buffer for another preview. Cancel or Ctrl-C keeps the input. Existing grants do not authorize automatic execution in preview.
+
+### Work through local steps
+
+```zsh
+zshart-plan 'copy source.txt to draft.txt then count words in draft.txt'
+```
+
+Use up to eight steps within two minutes. Each step needs its own approval. Use `e` to revise a step or cancel to stop. Earlier completed changes remain. The local planner supports listing files, showing the current directory, reading files, counting lines or words, and copying to a new destination. It asks for a missing copy destination. The phrases ` then ` and ` to ` separate steps and operands, so avoid those phrases in filenames. ZIP requests can list members but extraction is unsupported.
 
 ## Approval and privacy
 

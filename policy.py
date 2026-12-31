@@ -26,7 +26,7 @@ FLAGS = {
     "tail": set(),
 }
 SECRET = re.compile(
-    r"(?i)pass(word|wd|phrase)?|secret|token|authorization|credential|api.?key|bearer|private.?key|ssh|\.env|[a-z]+://[^ ]*@|[\w+/=-]{28,}|\b\w+=|(?:^|\s)-(?:u|p)\s"
+    r"(?i)\bcurl\b.*?\s-[a-z]*[ub]|\b(?:set-)?cookie\s*:|(?:^|\s)--(?:proxy-)?user(?:\s|=)|(?:^|\s)--cookie(?:\s|=)|pass(word|wd|phrase)?|secret|token|authorization|credential|api.?key|bearer|private.?key|ssh|\.env|[a-z]+://[^ ]*@|[\w+/=-]{28,}|\b\w+=|(?:^|\s)-(?:u|p)\s"
 )
 
 
@@ -205,3 +205,41 @@ def correct_typo(args, answer):
     if kind == "display" or os.path.basename(predicted[0]) != choice:
         raise ValueError("unconfirmed typo")
     return shlex.join([choice, *args[1:]])
+
+
+def fingerprint(paths):
+    """Compare identity and metadata across a human approval pause."""
+
+    def info(path, follow):
+        try:
+            st = os.stat(path, follow_symlinks=follow)
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        return (
+            st.st_dev,
+            st.st_ino,
+            st.st_mode,
+            st.st_size,
+            st.st_mtime_ns,
+            st.st_ctime_ns,
+        )
+
+    state = []
+    for name in paths:
+        if not name or len(os.fsencode(name)) > 4096:
+            continue
+        path = Path(name)
+        try:
+            parent = info(path.parent, True)
+            state.append(
+                (
+                    str(path.resolve(strict=False)),
+                    parent[:2] if parent else None,
+                    info(path, False),
+                    info(path, True),
+                )
+            )
+        except (OSError, RuntimeError):
+            # Literal command arguments need not be valid path names.
+            state.append(("unresolved", name))
+    return os.getcwd(), state
