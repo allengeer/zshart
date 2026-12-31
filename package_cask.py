@@ -16,6 +16,8 @@ FILES = (
     "helper.py",
     "policy.py",
     "local_requests.py",
+    "fallback.py",
+    "workflow.py",
     "dataset.py",
     "settings.py",
     "providers.py",

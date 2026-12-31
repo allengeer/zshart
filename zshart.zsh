@@ -37,8 +37,8 @@ fi
 # Settings writes replace the inode. Recheck only on changes, including
 # changes made from a different shell, and discard any in-flight history.
 zmodload -F zsh/stat b:zstat || return 1
-typeset -gi _za_persistent=0
-typeset -g _za_revision=''
+typeset -gi _za_persistent=${_za_persistent:-0}
+typeset -g _za_revision=${_za_revision-}
 _za_sync() {
   emulate -L zsh
   local file="$HOME/.config/zshart/config.json" revision=absent
@@ -294,4 +294,39 @@ if (( ! $+functions[find] && ! $+aliases[find] )); then
       command find "$@"
     fi
   }
+fi
+
+if (( ! $+functions[zshart-plan] && ! $+aliases[zshart-plan] )); then
+  function zshart-plan {
+    command_not_found_handler zshart-plan "$@"
+  }
+fi
+
+# Opt in with bindkey '^X^A' zshart-preview. Never replace accept-line or
+# turn the input buffer into shell source, even for a failed submission.
+_za_preview_widget() {
+  emulate -L zsh
+  _za_sync
+  if (( _za_disabled || _za_persistent )); then
+    zle -M 'Zshart is disabled'
+    return 0
+  fi
+  if [[ $BUFFER != *[![:space:]]* || $BUFFER == *[[:cntrl:]]* || -n $PREBUFFER ]]; then
+    zle -M 'Zshart preview needs a single line'
+    return 0
+  fi
+  local -x ZSHART_PREVIEW=1
+  local -i rc=0
+  zle -I
+  # ZLE normally redirects widget stdin away from the terminal.
+  zshart-ask "$BUFFER" </dev/tty || rc=$?
+  if (( rc == 0 )); then
+    BUFFER=''
+    CURSOR=0
+  fi
+  zle reset-prompt
+  return 0
+}
+if [[ -z ${widgets[zshart-preview]-} ]]; then
+  zle -N zshart-preview _za_preview_widget
 fi

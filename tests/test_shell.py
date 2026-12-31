@@ -50,6 +50,7 @@ class Shell(unittest.TestCase):
             ZSHART_MODEL="",
             HOME=str(self.d),
             ZSHART_PROVIDER="gpupipeline",
+            ZSHART_FALLBACK="off",
             ZSHART_SOCKET=str(self.address),
             GPU_PYTHON=str(self.d / "venv/bin/python"),
             TERM="dumb",

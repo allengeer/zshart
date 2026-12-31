@@ -2,7 +2,6 @@
 
 from concurrent.futures import ThreadPoolExecutor
 import json
-import os
 from pathlib import Path
 import re
 import shlex
@@ -286,6 +285,7 @@ def batch(rows):
             GPU_PYTHON=str(home / "venv/bin/python"),
             ZSHART_SOCKET=str(addr),
             ZSHART_PROVIDER="gpupipeline",
+            ZSHART_FALLBACK="off",
             ZSHART_MODEL="v3",
         )
         z = pexpect.spawn(
