@@ -165,7 +165,7 @@ class PackageTests(unittest.TestCase):
         invoke(hook)
         self.assertEqual(rc.read_bytes().count(b"# >>> zshart >>>"), 1)
         version = subprocess.check_output([str(cli), "--version"], env=env, text=True)
-        self.assertEqual(version.strip(), "zshart 0.2.3")
+        self.assertEqual(version.strip(), "zshart 0.2.4")
         diagnosis = subprocess.run(
             [str(cli), "doctor"],
             env=dict(env, ZSHART_OLLAMA_PORT="1"),
