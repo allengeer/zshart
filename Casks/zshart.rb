@@ -2,10 +2,10 @@ cask "zshart" do
   version "0.4.0"
   sha256 "1151728e8c9d182ea10368ad31cf71b0cc0cd16b117ce9222a66fac8ee00720e"
 
-  url "https://github.com/allengeer/zshart/releases/download/v#{version}/zshart.zip"
+  url "https://github.com/cogforce/zshart/releases/download/v#{version}/zshart.zip"
   name "Zshart"
   desc "Opt-in Zsh command recovery using local GPU Pipeline inference"
-  homepage "https://github.com/allengeer/zshart"
+  homepage "https://github.com/cogforce/zshart"
 
   depends_on macos: :ventura
   depends_on formula: "python@3"
