@@ -119,6 +119,23 @@ Exit that shell to unload the extension. Stop the private service with Ctrl-C. T
 
 On macOS, type `go to RAIDS volume`, `find RAIDS Volume and go there`, or `search for the RAIDS volume and go there`. Substitute the mounted volume name, quoting names with spaces. Zshart checks for one matching mounted directory under `/Volumes` and asks before changing the current shell’s directory. It skips symlinks and never mounts disks. With suggestions enabled it only displays the command. Existing aliases and functions take precedence. Use `zshart-ask go to RAIDS volume` to request navigation explicitly. The phrases `current time`, `what time is it` and `what time id it` run plain `/bin/date` locally. Neither operation sends history to a provider.
 
+### Local requests
+
+These phrases use fixed local operations before inference. Zshart never sends them to another model for a second opinion. Use `zshart-ask` if the first word already names a shell command.
+
+| Try | Behavior |
+|---|---|
+| `is Safari running`, `show memory usage for node` | Match exact process names case-insensitively. Show PID, parent PID, CPU and resident memory without reading command arguments. |
+| `what ports does node listen on`, `what processes use port 8080` | Ask before running a filtered lsof query. Named processes use TCP listening ports. |
+| `go into my docs`, `open the folder docs in Finder` | Confirm navigation to a child directory or opening it in Finder. |
+| `count subfolders inside docs`, `print a tree of docs` | Count direct child directories or offer a recursive path listing. |
+| `list contents of backup.zip`, `verify integrity of backup.zip`, `calculate checksum of backup.zip` | Offer listing, ZIP or gzip integrity checks, or SHA-256. No extraction. |
+| `extract column two from notes.txt`, `convert notes.txt to uppercase` | Ask before displaying the second whitespace-delimited field or uppercase text. Files stay unchanged. |
+| `show extended attributes of notes.txt`, `check if I can write to notes.txt` | Ask to list attribute names or report write access without writing. |
+| `what time is it in Tokyo`, `convert noon to Europe/Paris time` | Use local time zone data. Noon means today at 12 in your current zone. Use UTC, Chicago, London, Sydney, Tokyo or a region/city identifier. |
+
+Direct file operations accept a single literal child name without symlinks or leading dashes. Reviewed commands require one-time confirmation. Suggestion mode displays these commands instead. This feature does not enable generated shell chains, script execution, or process termination.
+
 The GPUPipeline worker uses the installation at `~/Library/Application Support/GPU Pipeline/venv/bin/python`. Set `GPU_PYTHON` to a Python interpreter with gpu_pipeline installed for another location. Set `ZSHART_SOCKET` to use a different local socket serving the v3 alias. A 20-second inference timeout, missing terminal or rejected output leaves the suggestion unexecuted. The local catalog uses an isolated offline Hugging Face cache to prevent MLX from advertising unrelated cached models before the requested model.
 
 ## Approval and privacy

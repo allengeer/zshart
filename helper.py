@@ -6,6 +6,7 @@ import platform
 import re
 import shlex
 import sys
+import subprocess
 import time
 from pathlib import Path
 
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 # Isolated Python omits the script directory. Load only the installed siblings.
 sys.path.insert(0, str(ROOT))
 from dataset import messages  # noqa: E402
+import local_requests  # noqa: E402
 import policy  # noqa: E402
 import providers  # noqa: E402
 import settings  # noqa: E402
@@ -391,6 +393,24 @@ def volume(phrase):
     if saved.get("disabled"):
         return 127
     cfg = settings.effective(saved)
+    if phrase.lower().startswith("go into "):
+        name = phrase[8:]
+        target = Path(name)
+        if (
+            not local_requests.child_name(name)
+            or target.is_symlink()
+            or not target.is_dir()
+        ):
+            print("zshart: specify a local directory by name", file=sys.stderr)
+            return 127
+        command = "cd -- " + shlex.quote("./" + name)
+        if cfg["suggestions"] == "on":
+            print("zshart suggestion only:", command, file=sys.stderr)
+            return 127
+        if ask(f"Run {command}? [y once / n cancel]").lower() != "y":
+            return 127
+        print("./" + name)
+        return 0
     match = re.fullmatch(
         r"(?:go to (?:the )?(.+) volume|(?:find|search for) (?:the )?(.+) volume and go there)",
         phrase,
@@ -513,6 +533,26 @@ def main():
             file=sys.stderr,
         )
         return 127
+
+    def review_local(argv):
+        if settings.effective(saved)["suggestions"] == "on":
+            print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
+            return 127
+        if not approve("ask", argv, session, int(channel)):
+            return 127
+        os.close(int(channel))
+        os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+        os.execve(
+            argv[0], argv, {"PATH": "/usr/bin:/bin:/usr/sbin", "LANG": "en_US.UTF-8"}
+        )
+
+    try:
+        local_result = local_requests.handle(args, review_local)
+    except (OSError, subprocess.SubprocessError):
+        print("zshart: local inspection failed", file=sys.stderr)
+        return 127
+    if local_result is not None:
+        return local_result
     if " ".join(args).casefold() in {
         "current time",
         "what time is it",

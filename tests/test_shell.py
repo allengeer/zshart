@@ -1,4 +1,5 @@
 import json
+import zipfile
 import os
 import socket
 import subprocess
@@ -79,7 +80,9 @@ class Shell(unittest.TestCase):
         previous = self.d / "zshart.zsh"
         previous.write_text('function what { command_not_found_handler what "$@"; }')
         self.runline(f"source '{previous}'; source '{ROOT}/zshart.zsh'")
-        self.assertIn("literal-id", self.runline("printf '@(#)literal-id\\n' > id; what id"))
+        self.assertIn(
+            "literal-id", self.runline("printf '@(#)literal-id\\n' > id; what id")
+        )
         self.runline(f"function what {{ print custom }}; source '{ROOT}/zshart.zsh'")
         self.assertIn("custom", self.runline("what time id it"))
 
@@ -125,6 +128,59 @@ class Shell(unittest.TestCase):
         )
         self.assertIn(str(self.d), self.runline("pwd"))
         self.assertFalse((self.d / "requests").exists())
+
+    def test_local_inspection(self):
+        self.assertIn("PID PPID", self.runline("show processes named zsh"))
+        self.assertIn("No running process", self.runline("is zzzzzexample running"))
+        self.assertIn("JST", self.runline("what time is it in Tokyo"))
+        self.assertIn("unknown time zone", self.runline("what time is it in Fake/Zone"))
+        self.assertIn("+00:00", self.runline("convert noon to UTC time"))
+        self.z.sendline("what processes use port 8080")
+        self.z.expect_exact("Run /usr/sbin/lsof -nP -i:8080?")
+        self.runline("n")
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_child_directory(self):
+        (self.d / "my docs").mkdir()
+        (self.d / "aliasdir").symlink_to("my docs")
+        self.assertIn("specify a local directory", self.runline("go into aliasdir"))
+        self.assertIn("specify a local directory", self.runline("go into .."))
+        self.z.sendline("go into my docs")
+        self.z.expect_exact("Run cd -- './my docs'?")
+        self.runline("y")
+        self.assertIn("/my docs", self.runline("pwd"))
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_archive_and_text(self):
+        with zipfile.ZipFile(self.d / "old data.zip", "w") as archive:
+            archive.writestr("example.txt", "hello")
+        file = self.d / "my draft.md"
+        file.write_text("first second\n")
+        for request, cmd, answer in [
+            ("list contents of old data.zip", "/usr/bin/tar -tf", "example.txt"),
+            ("verify integrity of old data.zip", "/usr/bin/unzip -t", "example.txt"),
+            (
+                "calculate checksum of old data.zip",
+                "/usr/bin/shasum -a 256",
+                "./old data.zip",
+            ),
+            ("extract column two from my draft.md", "/usr/bin/awk", "second"),
+            ("convert my draft.md to uppercase", "/usr/bin/awk", "FIRST SECOND"),
+        ]:
+            self.z.sendline("zshart-ask " + request)
+            self.z.expect_exact("Run " + cmd)
+            self.z.expect_exact("n cancel]")
+            self.assertIn(answer, self.runline("y"))
+        self.assertFalse((self.d / "example.txt").exists())
+        self.assertEqual(file.read_text(), "first second\n")
+        self.assertFalse((self.d / "requests").exists())
+        self.assertIn("specify one literal", self.runline("list contents of -bad"))
+        self.assertIn(
+            "suggestion only",
+            self.runline(
+                "ZSHART_SUGGESTIONS=on zshart-ask list contents of old data.zip"
+            ),
+        )
 
     def test_session(self):
         self.predict("touch marker")

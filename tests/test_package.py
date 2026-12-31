@@ -28,6 +28,7 @@ class PackageTests(unittest.TestCase):
                     "zshart.zsh",
                     "helper.py",
                     "policy.py",
+                    "local_requests.py",
                     "dataset.py",
                     "providers.py",
                     "settings.py",
