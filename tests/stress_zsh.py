@@ -317,7 +317,9 @@ def batch(rows):
                 marker.unlink(missing_ok=True)
                 typed = line(q)
                 z.sendline(typed)
-                i = z.expect([PROMPT, r"\[[^\r\n]*n cancel[^\r\n]*\] "])
+                i = z.expect(
+                    [PROMPT, r"\[(?:[^\r\n]*n cancel[^\r\n]*|first/all|yes/no|y/N)\] "]
+                )
                 out = z.before
                 if i:
                     out += z.after

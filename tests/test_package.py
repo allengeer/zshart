@@ -31,6 +31,7 @@ class PackageTests(unittest.TestCase):
                     "local_requests.py",
                     "fallback.py",
                     "workflow.py",
+                    "editing.py",
                     "dataset.py",
                     "providers.py",
                     "settings.py",

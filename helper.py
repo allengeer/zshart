@@ -459,6 +459,29 @@ def mounted(target):
     return target.is_dir() and not target.is_symlink() and os.path.ismount(target)
 
 
+def local_edit(args):
+    # Keep these requests local even if the phrasing is ambiguous.
+    import editing
+
+    if args[0] == "zshart-edit":
+        return editing.run(args[1:])
+    text = " ".join(args)
+    if text.startswith("append ") and text.count(" to ") == 1:
+        value, name = text[7:].split(" to ")
+        if value and name:
+            return editing.run(["append", value, name])
+    if text.startswith("replace ") and text.count(" with ") == text.count(" in ") == 1:
+        old, rest = text[8:].split(" with ")
+        new, _, name = rest.partition(" in ")
+        if old and new and name:
+            return editing.run(["replace", old, new, name])
+    print(
+        "Use zshart-edit replace OLD NEW FILE or zshart-edit append TEXT FILE.",
+        file=sys.stderr,
+    )
+    return 127
+
+
 def main():
     op = sys.argv[1]
     if op == "volume":
@@ -501,6 +524,8 @@ def main():
     if op == "run-scoped" and history and history[0].startswith("privacy:"):
         local_rules = history.pop(0)[8:].split()
     depth = int(depth)
+    if args and re.match(r"^\s*(?:replace|append|zshart-edit)(?:\s|$)", args[0]):
+        return local_edit(args)
     if args and args[0] == "zshart-plan":
         return workflow.run(args[1:])
     if os.getenv("ZSHART_PREVIEW") == "1" and policy.sensitive(" ".join(args)):

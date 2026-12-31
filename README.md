@@ -162,6 +162,23 @@ zshart-plan 'copy source.txt to draft.txt then count words in draft.txt'
 
 Use up to eight steps within two minutes. Each step needs its own approval. Use `e` to revise a step or cancel to stop. Earlier completed changes remain. The local planner supports listing files, showing the current directory, reading files, counting lines or words, and copying to a new destination. It asks for a missing copy destination. The phrases ` then ` and ` to ` separate steps and operands, so avoid those phrases in filenames. ZIP requests can list members but extraction is unsupported.
 
+### Edit a local file (development checkout)
+
+Use the explicit command for literal arguments, batches, and names that contain words such as “to” or “in”. Quote shell arguments as usual.
+
+```zsh
+zshart-edit replace apple pear 'my draft.md'
+zshart-edit append 'reviewed today' 'Résumé.txt' notes.txt
+zshart-edit save apple pear 'my draft.md' 'revised draft.md'
+zshart-edit undo 'my draft.md'
+```
+
+You can also type `replace apple with pear in my draft.md` or `append hello to Résumé.txt` when the first word is an unknown command. To bypass a command of the same name, use `zshart-ask 'append hello to Résumé.txt'`.
+
+Choose first or all matches for replacement. Append writes directly at the end of the file and asks whether to add a trailing newline. Check the file, match count, and bounded preview of the first change. Only `y` approves that file. Suggestion mode previews without writing. Batches stop at the first failure or cancellation. Earlier approved edits remain in place.
+
+Editing accepts up to eight owned, writable, single-link UTF-8 files of at most 1 MiB each in the current directory. You must own that directory and it must not be writable by group or others. Save requires a new name. Undo restores the previous contents or removes a file created with save, subject to approval and a check for newer changes. Edits use local file operations. Zshart excludes edit requests from provider history, but your shell can retain command lines. Recovery records under `~/.config/zshart/undo/` can contain plaintext originals and can persist after external changes.
+
 ## Approval and privacy
 
 - The validator permits a small set of read-only system programs and arguments to run immediately. It checks executable paths, arguments and existing names independently of the model. Some obvious adjacent letter swaps and doubled characters are repaired locally after inference. Existing file names take precedence.
@@ -351,3 +368,7 @@ mkdir -p "artifacts/$m"
 "$HOME/Library/Application Support/GPU Pipeline/venv/bin/python" benchmark.py validate-$m holdout-$m $m
 .venv/bin/python -c 'import benchmark; benchmark.raw_report()'
 ```
+
+## Multi-stage regression tests
+
+Run `python multistage.py --run --write artifacts/plans.jsonl` from the test environment with a fresh output filename. Use `python live_multistage.py` for the interactive sample. See [case coverage and validation](results/multistage.md).
