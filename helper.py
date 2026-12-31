@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent
 # Isolated Python omits the script directory. Load only the installed siblings.
 sys.path.insert(0, str(ROOT))
 from dataset import build_request  # noqa: E402
+import intents  # noqa: E402
+import intent_prompt  # noqa: E402
 import workflow  # noqa: E402
 import fallback  # noqa: E402
 import local_requests  # noqa: E402
@@ -482,6 +484,150 @@ def local_edit(args):
     return 127
 
 
+def word_request(prompt):
+    return re.fullmatch(
+        r"(?:find|list|show) (?:all )?files (?:with|containing) (?:the )?word ([A-Za-z0-9_]+)"
+        r"(?: in them)?(?: in (?:the )?(?:current|this) (?:dir|directory|folder)| here)?",
+        prompt,
+        re.IGNORECASE,
+    )
+
+
+def word_search(word):
+    return [
+        "/usr/bin/find",
+        ".",
+        "-maxdepth",
+        "1",
+        "-type",
+        "f",
+        "-exec",
+        "/usr/bin/grep",
+        "-IlwF",
+        "--",
+        word,
+        "{}",
+        "+",
+    ]
+
+
+def legacy_shortcuts(args, session, channel, prompt, show):
+    if " ".join(args).casefold() in {
+        "current time",
+        "what time is it",
+        "what time id it",
+    }:
+        kind, argv = policy.classify("date", args)
+        if kind != "safe":
+            return 127
+        return execute(kind, argv, session, channel)
+    # An exact current-directory listing needs no history or inference.
+    if " ".join(args) in {"show files", "list files"}:
+        kind, argv = policy.classify("ls", args)
+        if kind != "safe":
+            return 127
+        return execute(kind, argv, session, channel)
+    if " ".join(args).strip().casefold().rstrip(".!") in {
+        "not quite",
+        "try again",
+        "that's wrong",
+        "wrong command",
+    }:
+        print(
+            "zshart: please restate the request with the correction.", file=sys.stderr
+        )
+        return 127
+    search = word_request(prompt)
+    if search:
+        # Fixed searches replace all operands with a word and ".". Never
+        # reinterpret a request containing an existing filesystem name.
+        if any(os.path.lexists(arg) for arg in args):
+            raise ValueError("protected filesystem name")
+        # Only the literal word comes from the request. Neither executable
+        # nor any find/grep option is supplied by the model.
+        kind, argv = (
+            "ask",
+            word_search(search[1]),
+        )
+        if show:
+            print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
+            return 127
+        return execute(kind, argv, session, channel)
+    return None
+
+
+def run_intent(raw, request, session, channel, provider, private, decoder):
+    """Never parse model output as shell text or use it to choose a risk tier."""
+    try:
+        op, fields = decoder(raw, request)
+    except ValueError:
+        print("zshart: declined invalid or unsupported intent", file=sys.stderr)
+        return 127
+    if op == "decline":
+        print("zshart: declined unclear or unsupported request", file=sys.stderr)
+        return 127
+    saved = settings.load()
+    if saved.get("disabled"):
+        return 127
+    show = settings.effective(saved)["suggestions"] == "on"
+    if op in {"process", "zone_time"}:
+        label = f"{op} {fields[0]}"
+        if show:
+            print("zshart suggestion only:", label, file=sys.stderr)
+            return 127
+        if (private or os.getenv("ZSHART_PREVIEW") == "1") and not preview(
+            label, "local inspection", provider
+        ):
+            return 127
+        if op == "zone_time":
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+
+            print(
+                fields[0],
+                datetime.now(ZoneInfo(fields[0])).strftime("%H:%M:%S %Z (%z)"),
+            )
+            return 0
+        try:
+            return local_requests.process_info(fields[0], None)
+        except (OSError, subprocess.SubprocessError):
+            print("zshart: process inspection failed", file=sys.stderr)
+            return 127
+    if op == "search_word":
+        kind, argv = "ask", word_search(fields[0])
+    else:
+        command = intents.command(op, fields)
+        if not command:
+            return 127
+        # Only locally constructed argument vectors enter the shared policy.
+        kind, argv = policy.classify(shlex.join(command), request)
+        if kind == "display" or not argv or argv[1:] != command[1:]:
+            print("zshart: policy declined intent", file=sys.stderr)
+            return 127
+        if (
+            op
+            in {
+                "read",
+                "head",
+                "tail",
+                "words",
+                "lines",
+                "bytes",
+                "number_lines",
+                "sort",
+                "sort_reverse",
+                "unique",
+            }
+            and not Path(fields[0]).is_file()
+        ):
+            print("zshart: no local file or not a regular file", file=sys.stderr)
+            return 127
+    if show:
+        print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
+        return 127
+    return execute("ask" if private else kind, argv, session, channel, provider)
+
+
 def main():
     op = sys.argv[1]
     if op == "volume":
@@ -581,6 +727,19 @@ def main():
         )
         return 127
 
+    mode = os.environ.get("ZSHART_INTENTS", "auto")
+    if mode not in {"auto", "strict", "legacy"}:
+        print("zshart: ZSHART_INTENTS must be auto, strict or legacy", file=sys.stderr)
+        return 127
+    structured = mode != "legacy"
+    configured = settings.effective(saved)
+    # V3 cannot express these local-only actions in its command vocabulary.
+    v3_local = (
+        mode == "auto"
+        and configured["provider"] in {"gpupipeline", "auto"}
+        and configured["model"] == "v3"
+    )
+
     def confirm_local(argv, kind="ask"):
         if settings.effective(saved)["suggestions"] == "on":
             print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
@@ -608,77 +767,24 @@ def main():
                 (lambda text: preview(text, "local inspection"))
                 if os.getenv("ZSHART_PREVIEW") == "1"
                 else None,
+                structured=structured and not v3_local,
             )
     except (OSError, subprocess.SubprocessError):
         print("zshart: local inspection failed", file=sys.stderr)
         return 127
     if local_result is not None:
         return local_result
-    if " ".join(args).casefold() in {
-        "current time",
-        "what time is it",
-        "what time id it",
-    }:
-        kind, argv = policy.classify("date", args)
-        if kind != "safe":
-            return 127
-        return execute(kind, argv, session, channel)
-    # An exact current-directory listing needs no history or inference.
-    if " ".join(args) in {"show files", "list files"}:
-        kind, argv = policy.classify("ls", args)
-        if kind != "safe":
-            return 127
-        return execute(kind, argv, session, channel)
-    if " ".join(args).strip().casefold().rstrip(".!") in {
-        "not quite",
-        "try again",
-        "that's wrong",
-        "wrong command",
-    }:
-        print(
-            "zshart: please restate the request with the correction.", file=sys.stderr
-        )
-        return 127
-    # Preserve word boundaries for quoted paths while sending one request string.
     prompt = args[0] if len(args) == 1 else shlex.join(args)
-    # Limit this precise content search to regular files in the current
-    # directory. Never execute a generated find expression or shell pipeline.
-    search = re.fullmatch(
-        r"(?:find|list|show) (?:all )?files (?:with|containing) (?:the )?word ([A-Za-z0-9_]+)"
-        r"(?: in them)?(?: in (?:the )?(?:current|this) (?:dir|directory|folder)| here)?",
-        prompt,
-        re.IGNORECASE,
-    )
     show = settings.effective(saved)["suggestions"] == "on"
-    if search:
-        # Fixed searches replace all operands with a word and ".". Never
-        # reinterpret a request containing an existing filesystem name.
-        if any(os.path.lexists(arg) for arg in args):
-            raise ValueError("protected filesystem name")
-        # Only the literal word comes from the request. Neither executable
-        # nor any find/grep option is supplied by the model.
-        kind, argv = (
-            "ask",
-            [
-                "/usr/bin/find",
-                ".",
-                "-maxdepth",
-                "1",
-                "-type",
-                "f",
-                "-exec",
-                "/usr/bin/grep",
-                "-IlwF",
-                "--",
-                search[1],
-                "{}",
-                "+",
-            ],
+    if v3_local and (search := word_request(prompt)):
+        raw = json.dumps({"v": 1, "op": "search_word", "args": [search[1]]})
+        return run_intent(
+            raw, args, session, channel, "local", overridden, intents.parse
         )
-        if show:
-            print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
-            return 127
-        return execute(kind, argv, session, channel)
+    if not structured:
+        result = legacy_shortcuts(args, session, channel, prompt, show)
+        if result is not None:
+            return result
     selected = select_provider(saved, int(channel))
     if not selected or settings.load().get("disabled"):
         return 127
@@ -695,7 +801,17 @@ def main():
         if selected["provider"] == "ollama"
         else "on-device",
     )
-    context = payload["messages"]
+    # Pin the wire format for the whole request, including consented retries.
+    command_model = (
+        mode == "auto"
+        and selected["provider"] == "gpupipeline"
+        and selected["model"] == "v3"
+    )
+    context = (
+        intent_prompt.messages(payload)
+        if structured and not command_model
+        else payload["messages"]
+    )
     chosen = {}
     raw = fallback.infer(
         selected,
@@ -704,9 +820,15 @@ def main():
         clean_answer,
         allow_retry=not overridden,
         on_selected=chosen.update,
+        structured=structured,
     )
     if not raw:
         return 127
+    if structured:
+        decoder = intents.from_command if command_model else intents.parse
+        return run_intent(
+            raw, args, session, channel, chosen["provider"], overridden, decoder
+        )
     answer = policy.correct_typo(args, clean_answer(raw))
     kind, argv = policy.classify(answer, args)
     if argv:
