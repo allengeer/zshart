@@ -169,7 +169,7 @@ command_not_found_handler() {
   [[ -t 0 && -t 1 && -t 2 ]] || return 127
   # Report the loaded plugin version even when no provider is available.
   if _za_version_question "$@"; then
-    print -r -- 'zshart 0.5.1'
+    print -r -- 'zshart 0.6.0'
     return 0
   fi
   # Zsh parses the reserved word time before invoking this handler.

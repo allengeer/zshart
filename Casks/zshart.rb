@@ -1,6 +1,6 @@
 cask "zshart" do
-  version "0.5.1"
-  sha256 "9908146dd5af25a0603c5610dcb0904c45b6c0354059b3a98a73edfe980173de"
+  version "0.6.0"
+  sha256 "637b5d6f9f8c32a2638b57234ae0cc3b617195bc4f648bce882e8649443484c4"
 
   url "https://github.com/cogforce/zshart/releases/download/v#{version}/zshart.zip"
   name "Zshart"
