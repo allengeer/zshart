@@ -144,6 +144,29 @@ class Shell(unittest.TestCase):
             self.assertNotIn("private example", out)
         self.assertFalse((self.d / "requests").exists())
 
+    def test_startup_metadata_from_other_directory(self):
+        rc = self.d / ".zshrc"
+        rc.write_text("private example")
+        work = self.d / "llms"
+        work.mkdir()
+        self.runline("unset ZDOTDIR; cd llms")
+        query = "whatt user last edited .zshrc"
+        self.assertIn(str(rc), self.runline(query))
+        self.assertIn("cannot inspect", self.runline("who last edited ./.zshrc"))
+        custom = self.d / "custom"
+        custom.mkdir()
+        (custom / ".zshrc").write_text("custom")
+        self.runline('ZDOTDIR="$HOME/custom"')
+        self.assertIn("custom/.zshrc", self.runline(query))
+        local = work / ".zshrc"
+        local.write_text("local")
+        self.assertIn("llms/.zshrc", self.runline(query))
+        self.assertIn(str(rc), self.runline("who last edited '~/.zshrc'"))
+        local.unlink()
+        local.symlink_to("missing")
+        self.assertIn("not a link", self.runline(query))
+        self.assertFalse((work / "requests").exists())
+
     def test_login_summary(self):
         from local_requests import login_summary
 

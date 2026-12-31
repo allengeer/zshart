@@ -134,7 +134,7 @@ These phrases use fixed local operations before inference. Zshart never sends th
 | `show extended attributes of notes.txt`, `check if I can write to notes.txt` | Ask to list attribute names or report write access without writing. |
 | `what time is it in Tokyo`, `convert noon to Europe/Paris time` | Use local time zone data. Noon means today at 12 in your current zone. Use UTC, Chicago, London, Sydney, Tokyo, China, Beijing, Shanghai or a region/city identifier. |
 
-Ask `who logged in last` to see the newest recognizable terminal or console session in the last 20 local records. An immediate `when did they log in` follow-up checks the latest records again when filtered history is enabled. Opening a new terminal can create a session. Native `who` flags still work. Use `who last edited .zshrc` to check owner and modification time locally. Neither field establishes who edited a file.
+Ask `who logged in last` to see the newest recognizable terminal or console session in the last 20 local records. An immediate `when did they log in` follow-up checks the latest records again when filtered history is enabled. Opening a new terminal can create a session. Native `who` flags still work. Use `who last edited .zshrc` to check owner and modification time locally. For this metadata lookup, bare `.zshrc` uses a local entry first, then the startup file under `$ZDOTDIR` or `$HOME` if absent. Use `./.zshrc` to require a local file or `~/.zshrc` to select your home file. Neither field establishes who edited a file.
 
 The shorthand `time in china` uses Asia/Shanghai. Zsh reserves `time` and can also print an elapsed-time line. Use `zshart-ask time in china` for just the clock. Ordinary timing commands such as `time ls` stay native.
 
