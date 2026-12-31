@@ -312,6 +312,24 @@ class Shell(unittest.TestCase):
         self.runline("zshart-grants revoke " + json.loads(file.read_text())[0])
         self.assertEqual(json.loads(file.read_text()), [])
 
+    def test_encoding_switch(self):
+        self.predict("pwd")
+        self.runline("zzinspect 'my folder'")
+        self.runline("ZSHART_REQUEST_ENCODING=argv-v1 zzinspect 'my folder'")
+        self.runline("zzinspect 'my folder'")
+        requests = [
+            json.loads(json.loads(line)["messages"][1]["content"])["request"]
+            for line in (self.d / "requests").read_text().splitlines()
+        ]
+        self.assertEqual(
+            requests,
+            [
+                "zzinspect 'my folder'",
+                ["zzinspect", "my folder"],
+                "zzinspect 'my folder'",
+            ],
+        )
+
     def test_history_and_typo(self):
         self.runline("echo abc")
         self.runline("echo password123")
