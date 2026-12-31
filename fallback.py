@@ -39,6 +39,9 @@ def targets(selected):
             ):
                 raise ValueError("invalid fallback model")
             cfg["model" if name == "gpupipeline" else "ollama_model"] = model
+        # Only the primary slot route has the request's reference map.
+        if name == "gpupipeline" and cfg["model"] == "slot-v1":
+            continue
         result.append(cfg)
     return result
 

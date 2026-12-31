@@ -21,6 +21,8 @@ FILES = (
     "editing.py",
     "intents.py",
     "intent_prompt.py",
+    "slot_model.py",
+    "slot_scope.py",
     "dataset.py",
     "settings.py",
     "providers.py",

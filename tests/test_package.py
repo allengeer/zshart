@@ -34,6 +34,8 @@ class PackageTests(unittest.TestCase):
                     "editing.py",
                     "intents.py",
                     "intent_prompt.py",
+                    "slot_model.py",
+                    "slot_scope.py",
                     "dataset.py",
                     "providers.py",
                     "settings.py",
@@ -170,7 +172,7 @@ class PackageTests(unittest.TestCase):
         invoke(hook)
         self.assertEqual(rc.read_bytes().count(b"# >>> zshart >>>"), 1)
         version = subprocess.check_output([str(cli), "--version"], env=env, text=True)
-        self.assertEqual(version.strip(), "zshart 0.4.0")
+        self.assertEqual(version.strip(), "zshart 0.5.0")
         diagnosis = subprocess.run(
             [str(cli), "doctor"],
             env=dict(env, ZSHART_OLLAMA_PORT="1"),
