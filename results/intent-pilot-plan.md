@@ -1,0 +1,10 @@
+# Structured intent pilot protocol
+
+This small offline pilot tests whether supervised examples improve exact structured output on the compatible Qwen2.5-1.5B-Instruct base. The previous live development run had eight rejected V3 responses in 15 prompts. No provider settings, shared aliases or installed files will change.
+
+- Use the local full precision snapshot at revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` and the original rank-8 V3 checkpoint at step 240. Verify the weights before training.
+- Compare a fresh LoRA with a continuation of the original V3 LoRA, both with new optimizer state. Use the last eight layers, seed 430, batch 4, 48 updates, Adam, learning rate 0.00008, prompt masking, and a 768-token training window. Only the final checkpoint of each arm is eligible.
+- Score exact operation plus ordered argument strings, including correct declines. Use greedy offline inference, batches of eight and the same evaluation budget for every arm. Track rejection, valid wrong output, wrong operands and false acceptance of refusal cases separately. Never execute predictions.
+- Compare both arms to the untuned base on the JSON task and unchanged V3 on its native command task. Choose the arm with higher development exact match, breaking ties by fewer false accepts, then fresh. Score that finalist and controls once on the held-out set. Report per-operation results and paired uncertainty. Do not use test data to tune the pilot.
+- Require at least five percentage points gain over the stronger control, a paired 95% interval above zero, zero false accepts on expected refusals, no new wrong write targets and no new policy violations before considering a larger trial. Budget 16 GB peak MLX memory per process and p95 batch latency under 1.5 times the slower control. Batch latency is not interactive latency.
+- This is a synthetic feasibility study. It cannot complete the independent source audit, provider comparison, end-to-end safety or release requirements in issues 27–29. Retain V3 in production regardless of the pilot result.
