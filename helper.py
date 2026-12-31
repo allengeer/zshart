@@ -212,7 +212,12 @@ def configure(action, channel):
 
 
 def still_current(before, paths):
-    if settings.load().get("disabled") or policy.fingerprint(paths) != before:
+    cfg = settings.load()
+    if (
+        cfg.get("disabled")
+        or settings.effective(cfg)["suggestions"] == "on"
+        or policy.fingerprint(paths) != before
+    ):
         print("zshart: request cancelled. Target or settings changed.", file=sys.stderr)
         return False
     return True
@@ -228,7 +233,12 @@ def preview(action, risk, provider="local"):
     choice = ask("[y run / e edit / n cancel]").lower()
     if choice == "e":
         raise SystemExit(125)
-    return choice == "y" and not settings.load().get("disabled")
+    cfg = settings.load()
+    return (
+        choice == "y"
+        and not cfg.get("disabled")
+        and settings.effective(cfg)["suggestions"] != "on"
+    )
 
 
 def confirm_cd(command, target):
@@ -242,7 +252,11 @@ def confirm_cd(command, target):
 
 
 def approve(kind, argv, session, channel, provider="local"):
-    if settings.load().get("disabled"):
+    cfg = settings.load()
+    if cfg.get("disabled") or (
+        os.environ.get("ZSHART_INTENTS") != "legacy"
+        and settings.effective(cfg)["suggestions"] == "on"
+    ):
         return False
     paths = argv[1:]
     if os.getenv("ZSHART_PREVIEW") == "1":
@@ -560,6 +574,9 @@ def run_intent(raw, request, session, channel, provider, private, decoder):
     """Never parse model output as shell text or use it to choose a risk tier."""
     try:
         op, fields = decoder(raw, request)
+    except intents.MissingOperand as exc:
+        print("zshart: declined,", exc, file=sys.stderr)
+        return 127
     except ValueError:
         print("zshart: declined invalid or unsupported intent", file=sys.stderr)
         return 127
@@ -617,8 +634,9 @@ def run_intent(raw, request, session, channel, provider, private, decoder):
                 "sort",
                 "sort_reverse",
                 "unique",
+                "match_lines",
             }
-            and not Path(fields[0]).is_file()
+            and not Path(fields[-1]).is_file()
         ):
             print("zshart: no local file or not a regular file", file=sys.stderr)
             return 127

@@ -36,6 +36,7 @@ _OPERATIONS = {
     "chgrp": (("chgrp",), ("group", "path")),
     "chown": (("chown",), ("owner", "path")),
     "zone_time": (None, ("IANA",)),
+    "match_lines": (("grep", "-F", "--"), ("word", "path")),
     "search_word": (None, ("word",)),
     "process": (None, ("name",)),
     "decline": (None, ()),
@@ -61,6 +62,10 @@ def _object(pairs):
     if len(result) != len(pairs):
         raise ValueError("duplicate intent field")
     return result
+
+
+class MissingOperand(ValueError):
+    """The model proposed a parameter that the user must supply explicitly."""
 
 
 def command(op, args):
@@ -131,14 +136,34 @@ def parse(raw, request):
         except ValueError:
             # Natural-language contractions need not be shell quotations.
             tokens = request[0].split()
+    # An unquoted multiword name can overlap another real filename. Refuse
+    # ambiguous requests instead of approving an operation on a shorter name.
+    if len(tokens) > 64:
+        raise ValueError("too many words")
+    if len(request) == 1 and os.path.lexists(request[0]) and request[0] not in args:
+        raise ValueError("changed filesystem name")
     if not tokens or any(os.path.lexists(t) and t not in args for t in tokens):
         raise ValueError("changed filesystem name")
-    for arg in args:
+    for start in range(len(tokens)):
+        for end in range(start + 2, len(tokens) + 1):
+            name = " ".join(tokens[start:end])
+            if name not in args and os.path.lexists(name):
+                raise ValueError("ambiguous filename, quote the intended path")
+    for index, arg in enumerate(args):
         if op == "zone_time":
             # Locations may require translation. Preserve explicit identifiers.
             if any(re.fullmatch(_FORMATS["IANA"], t) and t != arg for t in tokens):
                 raise ValueError("changed explicit zone")
             continue
+        if index == 0 and arg not in tokens:
+            guidance = {
+                "match_lines": "specify the search word and filename",
+                "chmod": "specify the three-digit mode and filename",
+                "chgrp": "specify the group name and filename",
+                "chown": "specify the owner name and filename",
+            }
+            if op in guidance:
+                raise MissingOperand(guidance[op])
         if len(request) == 1 and arg not in request[0]:
             raise ValueError("changed literal operand")
         if arg not in tokens and not (
@@ -149,6 +174,18 @@ def parse(raw, request):
             and f" {arg} " in f" {request[0]} "
         ):
             raise ValueError("ungrounded operand")
+    # Never stat paths invented by a model before proving they were requested.
+    if op in {"move", "copy"}:
+        if os.path.normpath(args[0]) == os.path.normpath(args[1]):
+            raise ValueError("identical source and destination")
+        try:
+            same = os.path.samefile(*args)
+        except FileNotFoundError:
+            same = False
+        except OSError:
+            raise ValueError("inaccessible operand") from None
+        if same:
+            raise ValueError("identical source and destination")
     return op, args
 
 
@@ -174,10 +211,16 @@ def from_command(raw, request):
     }:
         parts[0] = os.path.basename(parts[0])
     # Prefer a specific option signature over the bare executable.
-    aliases = {("ls", "-al"): "list_all_long", ("mv",): "move", ("cp",): "copy"}
+    aliases = {
+        ("grep",): "match_lines",
+        ("grep", "-F"): "match_lines",
+        ("ls", "-al"): "list_all_long",
+        ("mv",): "move",
+        ("cp",): "copy",
+    }
     prefixes = {prefix: op for op, (prefix, _) in _OPERATIONS.items() if prefix}
     prefixes.update(aliases)
-    for length in (2, 1):
+    for length in (3, 2, 1):
         op = prefixes.get(tuple(parts[:length]))
         if op and length <= len(parts):
             return parse(
