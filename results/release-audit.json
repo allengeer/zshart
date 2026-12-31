@@ -1,0 +1,56 @@
+{
+  "overlap": {
+    "train-valid": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 8,
+      "near": 1
+    },
+    "train-test": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 8,
+      "near": 0
+    },
+    "train-reserved": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 1,
+      "near": 0
+    },
+    "valid-test": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 8,
+      "near": 0
+    },
+    "valid-reserved": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 1,
+      "near": 0
+    },
+    "test-reserved": {
+      "prompt": 0,
+      "template": 0,
+      "argv": 0,
+      "constant": 1,
+      "near": 0
+    }
+  },
+  "files": {
+    "labels.jsonl": "db8e5581676edd4311e91408ab9df2a65f3753a606baa16b911a2596426372a1",
+    "reserved.jsonl": "600aab0154111545284d9f2f96db729099422564bf6bc1936f49f511e7702f01"
+  },
+  "counts": {
+    "train": 2936,
+    "valid": 96,
+    "test": 124,
+    "reserved": 112
+  }
+}

@@ -399,3 +399,5 @@ The [MLX pilot](results/intent-pilot.md) compares a fresh LoRA and a continuatio
 ### Comparing command models and retries
 
 See the [0.4.0 shadow comparison](results/shadow.md) for model identities, policy denials, synthetic outages and reproduction steps. The [user wiki](https://github.com/allengeer/zshart/wiki) covers installation, editing and approvals.
+
+See the [adapter release decision and data audit](results/release-study.md) for the confirmation results and rollback checks.

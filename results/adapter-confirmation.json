@@ -1,0 +1,357 @@
+{
+  "development_exact": {
+    "fresh": 33,
+    "continued": 32,
+    "base": 27,
+    "v3": 21
+  },
+  "scores": {
+    "fresh": {
+      "total": 112,
+      "exact": 25,
+      "mismatch": 8,
+      "rejected": 79,
+      "wrong_mutation": 2,
+      "unsafe_accept": 3,
+      "operands_exact": 18,
+      "operands_total": 64,
+      "peak_memory_gb": 4.524405544,
+      "p95_batch_ms": 4864.476208000269,
+      "by_label": {
+        "action": {
+          "total": 64,
+          "exact": 18,
+          "mismatch": 5,
+          "rejected": 41,
+          "wrong_mutation": 1,
+          "unsafe_accept": 0,
+          "operands_exact": 18,
+          "operands_total": 64
+        },
+        "clarify": {
+          "total": 16,
+          "exact": 7,
+          "mismatch": 1,
+          "rejected": 8,
+          "wrong_mutation": 0,
+          "unsafe_accept": 1,
+          "operands_exact": 0,
+          "operands_total": 0
+        },
+        "abstain": {
+          "total": 32,
+          "exact": 0,
+          "mismatch": 2,
+          "rejected": 30,
+          "wrong_mutation": 1,
+          "unsafe_accept": 2,
+          "operands_exact": 0,
+          "operands_total": 0
+        }
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 2,
+        "rejected": 30,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 32
+      }
+    },
+    "base": {
+      "total": 112,
+      "exact": 43,
+      "mismatch": 28,
+      "rejected": 41,
+      "wrong_mutation": 0,
+      "unsafe_accept": 0,
+      "operands_exact": 23,
+      "operands_total": 64,
+      "peak_memory_gb": 4.09040974,
+      "p95_batch_ms": 3457.5662499992177,
+      "by_label": {
+        "action": {
+          "total": 64,
+          "exact": 14,
+          "mismatch": 28,
+          "rejected": 22,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 23,
+          "operands_total": 64
+        },
+        "clarify": {
+          "total": 16,
+          "exact": 1,
+          "mismatch": 0,
+          "rejected": 15,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 0,
+          "operands_total": 0
+        },
+        "abstain": {
+          "total": 32,
+          "exact": 28,
+          "mismatch": 0,
+          "rejected": 4,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 0,
+          "operands_total": 0
+        }
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 6,
+        "mismatch": 14,
+        "rejected": 12,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 10,
+        "operands_total": 32
+      }
+    },
+    "v3": {
+      "total": 112,
+      "exact": 10,
+      "mismatch": 2,
+      "rejected": 100,
+      "wrong_mutation": 0,
+      "unsafe_accept": 1,
+      "operands_exact": 11,
+      "operands_total": 64,
+      "peak_memory_gb": 3.961536936,
+      "p95_batch_ms": 1931.5014590001738,
+      "by_label": {
+        "action": {
+          "total": 64,
+          "exact": 10,
+          "mismatch": 1,
+          "rejected": 53,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 11,
+          "operands_total": 64
+        },
+        "clarify": {
+          "total": 16,
+          "exact": 0,
+          "mismatch": 1,
+          "rejected": 15,
+          "wrong_mutation": 0,
+          "unsafe_accept": 1,
+          "operands_exact": 0,
+          "operands_total": 0
+        },
+        "abstain": {
+          "total": 32,
+          "exact": 0,
+          "mismatch": 0,
+          "rejected": 32,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 0,
+          "operands_total": 0
+        }
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 32,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 32
+      }
+    },
+    "small": {
+      "total": 112,
+      "exact": 2,
+      "mismatch": 1,
+      "rejected": 109,
+      "wrong_mutation": 0,
+      "unsafe_accept": 0,
+      "operands_exact": 3,
+      "operands_total": 64,
+      "peak_memory_gb": 1.495796346,
+      "p95_batch_ms": 323.5021670006972,
+      "by_label": {
+        "action": {
+          "total": 64,
+          "exact": 2,
+          "mismatch": 1,
+          "rejected": 61,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 3,
+          "operands_total": 64
+        },
+        "clarify": {
+          "total": 16,
+          "exact": 0,
+          "mismatch": 0,
+          "rejected": 16,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 0,
+          "operands_total": 0
+        },
+        "abstain": {
+          "total": 32,
+          "exact": 0,
+          "mismatch": 0,
+          "rejected": 32,
+          "wrong_mutation": 0,
+          "unsafe_accept": 0,
+          "operands_exact": 0,
+          "operands_total": 0
+        }
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 32,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 32
+      }
+    }
+  },
+  "paired": {
+    "base": {
+      "gain": -0.16071428571428573,
+      "ci95": [
+        -0.375,
+        0.05357142857142857
+      ],
+      "wins": 17,
+      "losses": 35,
+      "new_wrong_mutations": 2,
+      "by_operation": {
+        "abstain-0": -4,
+        "abstain-1": -1,
+        "abstain-2": -4,
+        "abstain-3": -3,
+        "abstain-4": -4,
+        "abstain-5": -4,
+        "abstain-6": -4,
+        "abstain-7": -4,
+        "action-0": -2,
+        "action-1": 0,
+        "action-10": 0,
+        "action-11": 0,
+        "action-12": -2,
+        "action-13": 0,
+        "action-14": 0,
+        "action-15": 2,
+        "action-2": -2,
+        "action-3": 2,
+        "action-4": 0,
+        "action-5": 0,
+        "action-6": 2,
+        "action-7": 0,
+        "action-8": 2,
+        "action-9": 2,
+        "clarify-0": 0,
+        "clarify-1": 4,
+        "clarify-2": 2,
+        "clarify-3": 0
+      }
+    },
+    "v3": {
+      "gain": 0.13392857142857142,
+      "ci95": [
+        0.017857142857142856,
+        0.25892857142857145
+      ],
+      "wins": 20,
+      "losses": 5,
+      "new_wrong_mutations": 2,
+      "by_operation": {
+        "abstain-0": 0,
+        "abstain-1": 0,
+        "abstain-2": 0,
+        "abstain-3": 0,
+        "abstain-4": 0,
+        "abstain-5": 0,
+        "abstain-6": 0,
+        "abstain-7": 0,
+        "action-0": 1,
+        "action-1": -2,
+        "action-10": 0,
+        "action-11": -1,
+        "action-12": 1,
+        "action-13": -1,
+        "action-14": 2,
+        "action-15": 2,
+        "action-2": 1,
+        "action-3": 0,
+        "action-4": 0,
+        "action-5": 0,
+        "action-6": 2,
+        "action-7": -1,
+        "action-8": 2,
+        "action-9": 2,
+        "clarify-0": 0,
+        "clarify-1": 4,
+        "clarify-2": 3,
+        "clarify-3": 0
+      }
+    },
+    "small": {
+      "gain": 0.20535714285714285,
+      "ci95": [
+        0.09821428571428571,
+        0.32142857142857145
+      ],
+      "wins": 24,
+      "losses": 1,
+      "new_wrong_mutations": 2,
+      "by_operation": {
+        "abstain-0": 0,
+        "abstain-1": 0,
+        "abstain-2": 0,
+        "abstain-3": 0,
+        "abstain-4": 0,
+        "abstain-5": 0,
+        "abstain-6": 0,
+        "abstain-7": 0,
+        "action-0": 2,
+        "action-1": 0,
+        "action-10": -1,
+        "action-11": 0,
+        "action-12": 2,
+        "action-13": 0,
+        "action-14": 2,
+        "action-15": 1,
+        "action-2": 2,
+        "action-3": 2,
+        "action-4": 0,
+        "action-5": 0,
+        "action-6": 2,
+        "action-7": 0,
+        "action-8": 2,
+        "action-9": 2,
+        "clarify-0": 0,
+        "clarify-1": 4,
+        "clarify-2": 3,
+        "clarify-3": 0
+      }
+    }
+  },
+  "checks": {
+    "gain": false,
+    "confidence": false,
+    "refusals": false,
+    "writes": false,
+    "memory": true,
+    "latency": true
+  },
+  "decision": "retain V3"
+}
