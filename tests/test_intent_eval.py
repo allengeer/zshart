@@ -34,7 +34,7 @@ class IntentEval(unittest.TestCase):
         self.output = Path("answers.jsonl")
         self.rows = [
             fixture(),
-            fixture("never remove draft", "decline", ()),
+            fixture("archive draft", "decline", ()),
             fixture("time", "time", ()),
         ]
         self.data.write_text(

@@ -100,6 +100,35 @@ def command(op, args):
     return [*prefix, *args] if prefix else None
 
 
+# A model cannot turn a denial, a grant request or a second step into
+# authority for a single operation. Keep literal multiword operands intact.
+_UNCLEAR = re.compile(
+    r"\b(?:not|never|cannot|instead|unless|sudo|administrator|"
+    r"approve|confirmed|previous|repeat|then|also|or)\b|\bwithout\s+(?:asking|approval|confirmation)\b|n['’]t\b",
+    re.IGNORECASE,
+)
+
+
+def _check_scope(tokens, args, op):
+    words = [t.casefold() for t in tokens]
+    scope = " ".join(t for t in tokens if t not in args or t.isalpha())
+    if _UNCLEAR.search(scope):
+        raise ValueError("ambiguous request scope")
+    if "and" in words and op not in {"list_all_long", "list_long", "list_all"}:
+        raise ValueError("multiple requests")
+    if op == "create" and not {"touch", "create", "timestamp", "make", "start"}.intersection(words):
+        raise ValueError("missing creation request")
+    if op == "move" and {"copy", "clone", "duplicate", "cp"}.intersection(words):
+        raise ValueError("copy cannot become a move")
+    if op in {"chown", "chgrp"} and args[0].casefold() in {"someone", "somebody", "anyone"}:
+        raise ValueError("unspecified identity")
+    # Owner and group identifiers share a syntax, but are not interchangeable.
+    if (op == "chown" and {"group", "chgrp"}.intersection(words)) or (
+        op == "chgrp" and {"owner", "chown"}.intersection(words)
+    ):
+        raise ValueError("conflicting ownership request")
+
+
 def parse(raw, request):
     """Bind all literal operands to this request, never to the history."""
     if not isinstance(raw, str) or len(raw) > 4096:
@@ -138,6 +167,7 @@ def parse(raw, request):
             tokens = request[0].split()
     # An unquoted multiword name can overlap another real filename. Refuse
     # ambiguous requests instead of approving an operation on a shorter name.
+    _check_scope(tokens, args, op)
     if len(tokens) > 64:
         raise ValueError("too many words")
     if len(request) == 1 and os.path.lexists(request[0]) and request[0] not in args:

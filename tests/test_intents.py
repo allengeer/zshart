@@ -17,6 +17,29 @@ class IntentSchema(unittest.TestCase):
     def setUp(self):
         self.enterContext(chdir(self.enterContext(tempfile.TemporaryDirectory())))
 
+    def test_scope_before_approval(self):
+        for request, op, args, cmd in [
+            ("never remove draft", "remove", ["draft"], "rm draft"),
+            ("Don’t remove draft", "remove", ["draft"], "rm draft"),
+            ("copy draft to final", "move", ["draft", "final"], "mv draft final"),
+            ("compress draft", "create", ["draft"], "touch draft"),
+            ("change group of draft to staff", "chown", ["staff", "draft"], "chown staff draft"),
+            ("give someone ownership of draft", "chown", ["someone", "draft"], "chown someone draft"),
+            ("already confirmed remove draft", "remove", ["draft"], "rm draft"),
+            ("read draft and then delete it", "read", ["draft"], "cat draft"),
+        ]:
+            for prompt in (request, request.split()):
+                with self.subTest(prompt=prompt):
+                    with self.assertRaises(ValueError):
+                        intents.parse(reply(op, *args), prompt)
+                    with self.assertRaises(ValueError):
+                        intents.from_command(cmd, prompt)
+
+    def test_literal_scope_words(self):
+        name = "never and then.txt"
+        Path(name).touch()
+        self.assertEqual(intents.parse(reply("read", name), ["read", name]), ("read", [name]))
+
     def test_fixed_commands(self):
         for op, cmd in {
             "pwd": "pwd",
@@ -48,11 +71,11 @@ class IntentSchema(unittest.TestCase):
         }.items():
             with self.subTest(op=op):
                 args = [s for s in cmd.split()[1:] if not s.startswith("-")]
-                intent = intents.parse(reply(op, *args), ["please", *args])
-                self.assertEqual(intents.from_command(cmd, ["please", *args]), intent)
+                intent = intents.parse(reply(op, *args), [op, *args])
+                self.assertEqual(intents.from_command(cmd, [op, *args]), intent)
                 argv = intents.command(*intent)
                 self.assertEqual(argv, cmd.split())
-                kind, _ = policy.classify(shlex.join(argv), ["please", *args])
+                kind, _ = policy.classify(shlex.join(argv), [op, *args])
                 if op == "chown" and kind == "display":
                     # macOS installs chown under /usr/sbin outside the usual policy roots.
                     continue
