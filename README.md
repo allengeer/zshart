@@ -55,7 +55,7 @@ Exit the shell to unload the handler. Run `zshart uninit` if you enabled automat
 HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask allengeer/brews/zshart
 ```
 
-### Structured intents (development checkout)
+### Structured intents
 
 The provider interprets the request. Zshart checks the result, constructs an argument vector from a fixed operation table, and applies local policy. A valid response looks like `{"v":1,"op":"lines","args":["draft.txt"]}`. Only these three fields are accepted. The model cannot supply flags, approval, grant scope or risk. Paths must come from the current request. A timezone can be inferred from a place name.
 
@@ -89,7 +89,7 @@ On the first unresolved command, choose a model if several local Ollama models q
 | `ZSHART_MODEL` | `v3` for GPUPipeline |
 | `ZSHART_OLLAMA_PORT` | `11434` on IPv4 loopback |
 | `ZSHART_OLLAMA_MODEL` | Discover installed models, or set an exact tag |
-| `ZSHART_INTENTS` | Development checkout only. Use `auto` (default), `strict` or `legacy`. |
+| `ZSHART_INTENTS` | Use `auto` (default), `strict` or `legacy`. |
 | `ZSHART_REQUEST_ENCODING` | Live model requests default to `text-v1`. Set `argv-v1` for a token array. Unset to revert. |
 | `ZSHART_CAPTURE_ENCODING` | Historical benchmark capture defaults to `argv-v1`. Set `text-v1` for live serialization. |
 | `ZSHART_HISTORY_DEPTH` | Five recent eligible commands, zero disables context |
@@ -181,7 +181,7 @@ zshart-plan 'copy source.txt to draft.txt then count words in draft.txt'
 
 Use up to eight steps within two minutes. Each step needs its own approval. Use `e` to revise a step or cancel to stop. Earlier completed changes remain. The local planner supports listing files, showing the current directory, reading files, counting lines or words, and copying to a new destination. It asks for a missing copy destination. The phrases ` then ` and ` to ` separate steps and operands, so avoid those phrases in filenames. ZIP requests can list members but extraction is unsupported.
 
-### Edit a local file (development checkout)
+### Edit a local file
 
 Use the explicit command for literal arguments, batches, and names that contain words such as “to” or “in”. Quote shell arguments as usual.
 
@@ -395,3 +395,7 @@ Run `python multistage.py --run --write artifacts/plans.jsonl` from the test env
 ### Offline structured-intent tuning
 
 The [MLX pilot](results/intent-pilot.md) compares a fresh LoRA and a continuation of V3 with the same training settings. See the [synthetic corpus and reproduction guide](results/intent-data.md) and [evaluation gates](results/intent-pilot-plan.md). Training and scoring are separate from the installed runtime. Neither step changes GPUPipeline aliases or executes model predictions.
+
+### Comparing command models and retries
+
+See the [0.4.0 shadow comparison](results/shadow.md) for model identities, policy denials, synthetic outages and reproduction steps. The [user wiki](https://github.com/allengeer/zshart/wiki) covers installation, editing and approvals.
