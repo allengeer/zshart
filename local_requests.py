@@ -187,11 +187,18 @@ def account_question(text, history):
     match = EDITOR.fullmatch(text)
     if not match:
         return None
-    target = Path(match[1])
+    name = match[1]
+    target = Path.home() / ".zshrc" if name == "~/.zshrc" else Path(name)
     try:
-        info = target.lstat()
+        try:
+            info = target.lstat()
+        except FileNotFoundError:
+            if name != ".zshrc":
+                raise
+            target = Path(os.environ.get("ZDOTDIR") or Path.home()) / name
+            info = target.lstat()
     except OSError:
-        print("zshart: cannot inspect that path", file=sys.stderr)
+        print("zshart: cannot inspect", ascii(str(target.absolute())), file=sys.stderr)
         return 127
     if not stat.S_ISREG(info.st_mode):
         print(
@@ -202,6 +209,7 @@ def account_question(text, history):
         owner = pwd.getpwuid(info.st_uid).pw_name
     except KeyError:
         owner = str(info.st_uid)
+    print("File:", ascii(str(target.absolute())))
     print("Last editor unknown. File ownership does not identify the editor.")
     print("Owner:", owner)
     print(

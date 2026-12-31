@@ -169,7 +169,7 @@ command_not_found_handler() {
     set -- time "$@"
   fi
   printf '%s\0' "${(j: :)_za_grants}" "privacy:${(j: :)_za_privacy}" "${_za_history[@]}" |
-    "$_za_py" -I "$_za_root/helper.py" run-scoped "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
+    ZDOTDIR="${ZDOTDIR:-$HOME}" "$_za_py" -I "$_za_root/helper.py" run-scoped "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
 }
 
 # Keep who flags, operands, pipes and existing definitions native.
