@@ -69,6 +69,8 @@ On the first unresolved command, choose a model if several local Ollama models q
 | `ZSHART_MODEL` | `v3` for GPUPipeline |
 | `ZSHART_OLLAMA_PORT` | `11434` on IPv4 loopback |
 | `ZSHART_OLLAMA_MODEL` | Discover installed models, or set an exact tag |
+| `ZSHART_REQUEST_ENCODING` | Live model requests default to `text-v1`. Set `argv-v1` for a token array. Unset to revert. |
+| `ZSHART_CAPTURE_ENCODING` | Historical benchmark capture defaults to `argv-v1`. Set `text-v1` for live serialization. |
 | `ZSHART_HISTORY_DEPTH` | Five recent eligible commands, zero disables context |
 
 Nonempty environment values override saved answers in `~/.config/zshart/config.json`, then discovery supplies defaults. Preferences have mode 0600. Run `zshart-config setup` to choose again. Use `zshart-config disable` for persistent disable, `zshart-config enable` to resume, or `zshart-config reset` to clear preferences and re-enable while preserving grants. Environment overrides remain active until unset.
@@ -205,6 +207,21 @@ The v3 script verifies the original Qwen weights, trains a fresh rank-8 LoRA on 
 | pip, python | Dependency management via python3 -m pip, virtual environments, modules, scripts and debugging |
 
 To add coverage, edit SUITE in dataset.py. Separate alternative phrasings with a spaced slash and separate prompts from answers with a double colon. Validation uses separate task templates and six operand sets per topic. References are synthetic. A syntax check does not guarantee an installed utility, correct intent or safe execution. The shell policy is unchanged. Model-generated commands such as cd, assignments, pipelines, downloads, package installs and interpreters are declined unless manual suggestion output is enabled. Executing cd in a child could not move the parent shell.
+
+## Comparing request formats
+
+Training, capture and live requests share a versioned builder. Live input stays one prompt, with the original operands kept separately for policy. Only the two chat messages go to the provider. The capture record flags an alias as unverified. Historical capture splits a line on whitespace and has no history, so use the paired replay for explicit operand and history fixtures.
+
+The [V3 pilot](results/encoding.md) compares the first three frozen cases in each of 40 families and eight edge cases. Text matched 50/120 native references versus 38/120 for arrays. Arrays matched 6/8 edge cases versus 5/8 for text. Both missed two of six checked operands. These are direct MLX results, separate from the 1,000-case GPUPipeline scores. Keep the live text default pending broader task-outcome testing.
+
+Rebuild the report from synthetic snapshots without loading weights, or generate a new run from the local fused V3 checkpoint. Prediction text is untrusted data. The replay never executes it.
+
+```zsh
+.venv/bin/python compare_encodings.py --report results/encoding.jsonl
+HF_HUB_OFFLINE=1 .venv/bin/python compare_encodings.py --per-family 3
+```
+
+Use `--per-family 25` for all 1,000 native cases plus the eight edge cases. Supply the same count with `--report`. The replay writes a new JSONL artifact and leaves the shared service unchanged.
 
 ## Check and reproduce
 

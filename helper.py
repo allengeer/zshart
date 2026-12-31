@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 # Isolated Python omits the script directory. Load only the installed siblings.
 sys.path.insert(0, str(ROOT))
-from dataset import messages  # noqa: E402
+from dataset import build_request  # noqa: E402
 import local_requests  # noqa: E402
 import policy  # noqa: E402
 import providers  # noqa: E402
@@ -36,15 +36,23 @@ async def predict(args, history, version, model):
         os.getenv("ZSHART_SOCKET", ROOT / "artifacts/pipeline.sock"),
         client_name="zshart",
     )
-    job = await client.submit(
-        model, dict(messages=messages(args, system(), version, history))
+    payload = build_request(
+        args,
+        system(),
+        version,
+        history,
+        encoding=os.getenv("ZSHART_CAPTURE_ENCODING", "argv-v1"),
+        provider="gpupipeline",
+        model=model,
     )
+    job = await client.submit(model, dict(messages=payload["messages"]))
     r = await job.result()
     if r.get("error") or not r.get("output"):
         raise RuntimeError(r.get("error") or "empty prediction")
     answer = clean_answer(r["output"])
     return dict(
         answer=answer,
+        request_metadata=payload["metadata"],
         tokens=r.get("output_tokens"),
         load=r["model_load_seconds"],
         inference=r["inference_seconds"],
@@ -628,7 +636,20 @@ def main():
     selected = select_provider(saved, int(channel))
     if not selected or settings.load().get("disabled"):
         return 127
-    context = messages(prompt, system(), version, history)
+    payload = build_request(
+        args,
+        system(),
+        version,
+        history,
+        encoding=os.getenv("ZSHART_REQUEST_ENCODING", "text-v1"),
+        provider=selected["provider"],
+        model=selected.get("model")
+        if selected["provider"] == "gpupipeline"
+        else selected.get("ollama_model")
+        if selected["provider"] == "ollama"
+        else "on-device",
+    )
+    context = payload["messages"]
     raw = providers.infer(selected, context)
     if not raw.strip():
         raw = retry_empty(selected, context)
