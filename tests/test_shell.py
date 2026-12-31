@@ -1,11 +1,11 @@
 import json
-import zipfile
 import os
 import socket
 import subprocess
-import venv
 import tempfile
 import unittest
+import venv
+import zipfile
 from pathlib import Path
 
 import pexpect
@@ -78,6 +78,68 @@ class Shell(unittest.TestCase):
     def predict(self, s):
         (self.d / "prediction").write_text(s)
 
+    def test_local_version_question(self):
+        expected = subprocess.check_output(
+            ["/bin/zsh", ROOT / "zshart", "--version"], text=True
+        ).strip()
+        for line in (
+            "what version of zshart do i have",
+            "which version of Zshart is installed",
+            "what zshart version am I running",
+            "zshart-ask 'what version of zshart do i have?'",
+        ):
+            with self.subTest(line=line):
+                self.assertIn(expected, self.runline(line))
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_question_openers(self):
+        self.predict("pwd")
+        self.runline("export ZSHART_SUGGESTIONS=on")
+        questions = [
+            "what version of python do I have",
+            "which process is using port 3000",
+            "who owns notes.txt",
+            "where can I see the logs",
+            "how do I check my directory",
+            "why is my disk full",
+            "when did I log in",
+        ]
+        for line in questions:
+            self.runline(line)
+        self.assertEqual(
+            [
+                json.loads(json.loads(line)["messages"][1]["content"])["request"]
+                for line in (self.d / "requests").read_text().splitlines()
+            ],
+            questions,
+        )
+
+    def test_native_question_words(self):
+        self.assertIn("/bin/zsh", self.runline("which zsh"))
+        self.assertIn("/bin/zsh", self.runline("which -a zsh"))
+        self.assertIn("/bin/zsh", self.runline("where zsh"))
+        self.runline("who -a")
+        self.runline("which python pip")
+        self.runline("which is zsh | cat")
+        self.runline("what version of zshart >out 2>&1")
+        self.runline("what version of zshart -v")
+        self.runline("what version of zshart; true")
+        self.runline("what version of zshart $(print test)")
+        (self.d / "version").write_text("@(#)native-version\\n")
+        self.assertIn("native-version", self.runline("what version of zshart"))
+        self.assertFalse((self.d / "requests").exists())
+
+    def test_question_precedence(self):
+        (self.d / "version").symlink_to("absent")
+        line = "what version of zshart do i have"
+        self.assertIn("what:", self.runline(line))
+        (self.d / "version").unlink()
+        self.runline("zshart-config disable")
+        self.assertIn("what:", self.runline(line))
+        self.runline(f"function which {{ print custom }}; source '{ROOT}/zshart.zsh'")
+        self.assertIn("custom", self.runline("which version of zshart is installed"))
+        self.assertFalse((self.d / "requests").exists())
+
     def test_reload_what(self):
         previous = self.d / "zshart.zsh"
         previous.write_text('function what { command_not_found_handler what "$@"; }')
@@ -97,6 +159,44 @@ class Shell(unittest.TestCase):
         self.assertIn("literal-id", self.runline("what time id it"))
         self.assertIn("literal-id", self.runline("what id"))
         self.assertFalse((self.d / "requests").exists())
+
+    def test_absolute_navigation(self):
+        target = self.d.resolve() / "long directory name with spaces and 雪"
+        target.mkdir()
+        request = f"go to '{target}'"
+        self.assertIn(
+            "suggestion only", self.runline("ZSHART_SUGGESTIONS=on " + request)
+        )
+        self.z.sendline(request)
+        self.z.expect_exact(f"Run cd -- '{target}'?")
+        self.runline("n")
+        self.assertNotIn(target.name, self.runline("pwd"))
+        self.z.sendline(request)
+        self.z.expect_exact(f"Run cd -- '{target}'?")
+        self.runline("y")
+        self.assertIn(str(target), self.runline("pwd"))
+        self.assertNotIn(target.name, self.runline("print -l -- ${_za_history[@]}"))
+        self.assertFalse((self.d / "requests").exists())
+        self.assertFalse((target / "requests").exists())
+
+    def test_absolute_navigation_refusals(self):
+        base = self.d.resolve()
+        target = base / "directory"
+        target.mkdir()
+        (target / "child").mkdir()
+        (base / "alias").symlink_to(target)
+        (base / "plain").write_text("fixture")
+        for name in ("absent", "plain", "alias", "alias/child", "directory/.."):
+            self.assertIn(
+                "existing absolute directory", self.runline(f"go to {base}/{name}")
+            )
+        self.z.sendline(f"go to {target}")
+        self.z.expect_exact(f"Run cd -- {target}?")
+        target.rename(base / "original")
+        target.mkdir()
+        self.assertIn("cancelled", self.runline("y"))
+        self.assertNotIn(str(target), self.runline("pwd"))
+        self.assertFalse((base / "requests").exists())
 
     def test_volume_and_time(self):
         self.assertIn("/bin/date", self.runline("current time"))
@@ -412,6 +512,7 @@ class Shell(unittest.TestCase):
     def test_noninteractive(self):
         result = subprocess.run(
             ["/bin/zsh", "-fc", f"source '{ROOT}/zshart.zsh'; zzmissing"],
+            check=False,
             cwd=self.d,
             env={"HOME": str(self.d), "PATH": "/usr/bin:/bin"},
             capture_output=True,
@@ -559,6 +660,27 @@ class Shell(unittest.TestCase):
         self.assertNotIn("no.txt", out)
         self.assertNotIn("hidden.txt", out)
         self.assertFalse((self.d / "requests").exists())
+
+    def test_local_privacy_diagnostics(self):
+        for fixture, reason in (
+            ("password-example", "protected credential"),
+            ("a" * 28, "28 or more"),
+            ("https://example@localhost", "URL"),
+            ("curl --cookie fixture", "cookie"),
+            ("tool -p example", "short option"),
+            ("example\u00a0word", "nonprinting"),
+            ("x" * 1025, "1,024"),
+        ):
+            with self.subTest(reason=reason):
+                out = self.runline(f"zshart-ask 'inspect {fixture}'")
+                diagnostic = out.split("zshart declined locally:", 1)[-1]
+                self.assertIn(reason, diagnostic)
+                self.assertIn("Nothing sent to a model.", diagnostic)
+                self.assertNotIn(fixture, diagnostic)
+        self.assertFalse((self.d / "requests").exists())
+        self.predict("pwd")
+        self.runline("zzwhere")
+        self.assertNotIn("inspect", (self.d / "requests").read_text())
 
     def test_startup_assignment_is_private(self):
         rc = self.d / ".zshrc"
