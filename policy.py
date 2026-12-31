@@ -37,7 +37,14 @@ def sensitive(s):
 def context(args, history, depth):
     if not args or sensitive(" ".join(args)):
         raise ValueError("private request")
-    clean = [s for s in history if s and not s.startswith(" ") and not sensitive(s)]
+    clean = [
+        s
+        for s in history
+        if s
+        and not s.startswith(" ")
+        and not sensitive(s)
+        and not re.search(r"\b(?:zshart-edit|append|replace)\b", s)
+    ]
     return clean[-min(50, depth) :] if depth > 0 else []
 
 

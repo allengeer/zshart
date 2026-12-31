@@ -302,6 +302,12 @@ if (( ! $+functions[zshart-plan] && ! $+aliases[zshart-plan] )); then
   }
 fi
 
+if (( ! $+functions[zshart-edit] && ! $+aliases[zshart-edit] )); then
+  function zshart-edit {
+    command_not_found_handler zshart-edit "$@"
+  }
+fi
+
 # Opt in with bindkey '^X^A' zshart-preview. Never replace accept-line or
 # turn the input buffer into shell source, even for a failed submission.
 _za_preview_widget() {

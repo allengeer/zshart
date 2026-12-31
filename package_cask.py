@@ -18,6 +18,7 @@ FILES = (
     "local_requests.py",
     "fallback.py",
     "workflow.py",
+    "editing.py",
     "dataset.py",
     "settings.py",
     "providers.py",
