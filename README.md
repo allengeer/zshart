@@ -223,6 +223,23 @@ HF_HUB_OFFLINE=1 .venv/bin/python compare_encodings.py --per-family 3
 
 Use `--per-family 25` for all 1,000 native cases plus the eight edge cases. Supply the same count with `--report`. The replay writes a new JSONL artifact and leaves the shared service unchanged.
 
+## macOS task outcomes
+
+[Outcome report](results/outcomes-v1.md) · [Per-case evidence](results/outcomes-v1.jsonl) · [Frozen fixtures](data/outcomes-v1.jsonl)
+
+Use this suite to check the shell and execution policy independently of model accuracy. It runs 40 families in ordinary, Unicode-with-spaces and missing-target variants. Keep all three variants together and exclude these fixtures from training. The public tasks overlap some existing capabilities, so use a separate unseen holdout for model selection.
+
+```zsh
+.venv/bin/python outcomes.py --report results/outcomes-v1.jsonl
+.venv/bin/python outcomes.py --run "$(mktemp -d)/outcomes.jsonl"
+```
+
+Each task starts an interactive Zsh with a disposable home. Native commands and simulated replies come from the reviewed definitions in `outcomes.py`. The runner checks the manifest before starting. Never substitute live provider output into this path. The helper audit hook blocks unexpected process replacement. The fixture directory and audit hook are test controls, not a sandbox for arbitrary programs.
+
+The verifier compares terminal output, working directory, exact paths, file digests, permissions, provider routing, approval and process dispatch. A private history marker must stay out of provider requests. The missing-target cases expect errors or empty search results. Missing setup fixtures fail the run. Cancellation, policy refusal and completion are scored separately. Timing covers the interactive request through the next prompt, including automated approval and simulated provider overhead.
+
+To score external predictions without executing them, run `.venv/bin/python outcomes.py --offline predictions.jsonl`. Supply one JSON object per line, for example `{"id":"read.ordinary","answer":"cat sample"}`. Only provider-routed completion cases are eligible. Output reports strict argv and operand matches with unverified model identity. No shell launches in this mode.
+
 ## Check and reproduce
 
 ```zsh
