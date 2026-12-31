@@ -158,11 +158,20 @@ zshart-config() {
   fi
   return 0
 }
+_za_version_question() {
+  local version_query='^(what|which) (version of zshart( do i have| is installed| am i (using|running))?|is (my |the )?zshart version|zshart version( do i have| is installed| am i (using|running))?)[?]?$'
+  [[ ${(L)*} =~ $version_query ]]
+}
 command_not_found_handler() {
   emulate -L zsh
   _za_sync
   (( _za_disabled || _za_persistent )) && return 127
   [[ -t 0 && -t 1 && -t 2 ]] || return 127
+  # Report the loaded plugin version even when no provider is available.
+  if _za_version_question "$@"; then
+    print -r -- 'zshart 0.5.1'
+    return 0
+  fi
   # Zsh parses the reserved word time before invoking this handler.
   # Restore it only for a missing 'in' command in a time question.
   if [[ $1 == in && $# -ge 2 && $_za_pending =~ '^[[:space:]]*time[[:space:]]+in[[:space:]]+' ]]; then
@@ -172,43 +181,89 @@ command_not_found_handler() {
     ZDOTDIR="${ZDOTDIR:-$HOME}" "$_za_py" -I "$_za_root/helper.py" run-scoped "$ZSH_VERSION" "${ZSHART_HISTORY_DEPTH:-5}" "$_za_fd" "$@"
 }
 
-# Keep who flags, operands, pipes and existing definitions native.
+# Only route direct interactive questions. Native utilities also accept
+# several bare filenames or command names, so a question word alone is
+# insufficient. Leave wrappers called from scripts or compound lines alone.
+_za_question() {
+  emulate -L zsh
+  _za_sync
+  (( ! _za_disabled && ! _za_persistent && $# >= 3 )) || return 1
+  local head=$1 arg
+  shift
+  setopt extendedglob
+  local simple="^[[:alnum:][:blank:]_./~'\"@?:,-]+$"
+  [[ -t 0 && -t 1 && -t 2 && ${_za_pending##[[:space:]]#} == "$head"[[:space:]]* &&
+     $_za_pending =~ $simple ]] || return 1
+  local has_file=0
+  for arg in "$@"; do
+    [[ $arg == -* ]] && return 1
+    [[ -e $arg || -L $arg ]] && has_file=1
+  done
+  [[ ! -e $1 && ! -L $1 ]] || return 1
+  _za_version_question "$head" "$@" && return 0
+  local phrase="${(L)*}"
+  local auxiliary='^(is|are|was|were|do|does|did|can|could|has|have|had|will|would|should) .+'
+  local subject='^[a-z0-9_.-]+( [a-z0-9_.-]+){0,2} (is|are|was|were|do|does|did|can|has|have|of|am|uses|owns|contains|use|takes|runs|running|listening|changed|created|modified|edited|installed) .+'
+  if [[ $head == what && $phrase == (time|year|ports|processes)' '* ]] && (( has_file )); then
+    return 1
+  fi
+  [[ $phrase =~ $auxiliary ]] && return 0
+  case $head in
+    what|which)
+      [[ $phrase == 'time id it' || $phrase =~ '^user last (edited|modified|changed) .+' ||
+         $phrase =~ $subject ]] ;;
+    who)
+      [[ $phrase == 'logged in last' || $phrase == 'logged in last?' ||
+         $phrase =~ '^(last )?(edited|modified|changed|owns|created|installed|started|deleted|uses) .+' ]] ;;
+    where)
+      [[ $phrase == 'am i' || $phrase == 'am i?' ]] ;;
+  esac
+}
+
 if (( ! $+functions[who] && ! $+aliases[who] )); then
   function who {
-    _za_sync
-    local phrase="$*"
-    local query='^(logged in last[?]?|last (edited|modified|changed) .+)$'
-    if [[ -t 0 && -t 1 && -t 2 && ${(L)phrase} =~ $query && ! -e $1 && ! -L $1 ]] &&
-        (( ! _za_disabled && ! _za_persistent )); then
+    if _za_question who "$@"; then
       command_not_found_handler who "$@"
     else
       command who "$@"
     fi
   }
 fi
-
-# Zsh resolves "where" before command_not_found_handler. Only intercept
-# location questions at the interactive prompt. Preserve custom definitions.
 if (( ! $+functions[where] && ! $+aliases[where] )); then
   function where {
-    _za_sync
-    if [[ $# -ge 2 && ( $1 == is || $1 == are ) && -t 0 && -t 1 && -t 2 ]] &&
-        (( ! _za_disabled && ! _za_persistent )); then
+    if _za_question where "$@"; then
       command_not_found_handler where "$@"
     else
       builtin where "$@"
     fi
   }
 fi
-# Only an explicit volume request can change the interactive shell's cwd.
+if (( ! $+functions[which] && ! $+aliases[which] )); then
+  function which {
+    if _za_question which "$@"; then
+      command_not_found_handler which "$@"
+    else
+      builtin which "$@"
+    fi
+  }
+fi
+# Local navigation requires one-time approval in the interactive shell.
 _za_volume() {
   emulate -L zsh
   [[ -t 0 && -t 1 && -t 2 ]] || return 2
   local phrase="$*" target arg
   local pattern='^(go to (the )?.+ volume|(find|search for) (the )?.+ volume and go there)$'
-  [[ ${(L)phrase} == "go into "?* || ${(L)phrase} =~ $pattern ]] || return 2
+  [[ ${(L)phrase} == "go to /"* || ${(L)phrase} == "go into "?* || ${(L)phrase} =~ $pattern ]] || return 2
   _za_sync
   (( _za_disabled || _za_persistent )) && return 2
+  if [[ ${(L)phrase} == "go to /"* ]]; then
+    # Exclude this request from later model history, even on cancellation.
+    _za_pending=''
+    target=$("$_za_py" -I "$_za_root/helper.py" volume "$phrase") || return 127
+    [[ $target == /* && $target == "${phrase[7,-1]}" && -d $target && ! -L $target ]] || return 127
+    builtin cd -- "$target" || return 127
+    return 0
+  fi
   if [[ ${(L)phrase} != "go into "* ]]; then
     for arg in "${@:2}"; do
       [[ -e $arg || -L $arg ]] && return 2
@@ -250,29 +305,7 @@ zshart-ask() {
 if (( ! $+aliases[what] )) && { (( ! $+functions[what] )) ||
     [[ ${functions_source[what]-} == */zshart.zsh && ${functions[what]} == *'command_not_found_handler what '* ]]; }; then
   function what {
-    _za_sync
-    local question='^(ports does [a-z0-9_][a-z0-9_.-]* listen on|processes use port [0-9]{1,5}|(time is it|year is it) in (china|beijing|shanghai|tokyo|london|chicago|sydney|utc|[a-z_]+(/[a-z_+-]+){1,2}))$'
-    local phrase="$*"
-    if [[ -t 0 && -t 1 && -t 2 && $1 == user && $2 == last && ( $3 == edited || $3 == modified || $3 == changed ) && $# -ge 4 && ! -e user && ! -L user ]] &&
-        (( ! _za_disabled && ! _za_persistent )); then
-      command_not_found_handler what "$@"
-      return $?
-    fi
-    if [[ -t 0 && -t 1 && -t 2 && ( ${(L)phrase} =~ $question ||
-          ( $# == 3 && ${(L)1} == time && ( ${(L)2} == is || ${(L)2} == id ) && ${(L)3} == it ) ) ]] &&
-        (( ! _za_disabled && ! _za_persistent )); then
-      local operand
-      for operand in "$@"; do
-        if [[ -e $operand || -L $operand ]]; then
-          command what "$@"
-          return $?
-        fi
-      done
-      command_not_found_handler what "$@"
-      return $?
-    fi
-    if [[ $# -ge 2 && ( $1 == is || $1 == are ) && -t 0 && -t 1 && -t 2 ]] &&
-        (( ! _za_disabled && ! _za_persistent )); then
+    if _za_question what "$@"; then
       command_not_found_handler what "$@"
     else
       command what "$@"

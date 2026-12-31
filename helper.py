@@ -423,11 +423,44 @@ def request_scope(name, channel, local):
     return True
 
 
+def absolute_directory(name):
+    target = Path(name)
+    if (
+        not name.isprintable()
+        or len(os.fsencode(name)) > 1024
+        or not target.is_absolute()
+        or name.startswith("//")
+        or ".." in target.parts
+    ):
+        return False
+    try:
+        return (
+            target.is_dir()
+            and not target.is_symlink()
+            and not any(parent.is_symlink() for parent in target.parents)
+        )
+    except OSError:
+        return False
+
+
 def volume(phrase):
     saved = settings.load()
     if saved.get("disabled"):
         return 127
     cfg = settings.effective(saved)
+    if phrase.lower().startswith("go to /"):
+        name = phrase[6:]
+        if not absolute_directory(name):
+            print("zshart: use an existing absolute directory without symlinks or '..'.", file=sys.stderr)
+            return 127
+        command = "cd -- " + shlex.quote(name)
+        if cfg["suggestions"] == "on":
+            print("zshart suggestion only:", command, file=sys.stderr)
+            return 127
+        if not confirm_cd(command, Path(name)) or not absolute_directory(name):
+            return 127
+        print(name)
+        return 0
     if phrase.lower().startswith("go into "):
         name = phrase[8:]
         target = Path(name)
@@ -736,11 +769,10 @@ def main():
             return startup_export(name, value)
     try:
         history = policy.context(checked if overridden else args, history, depth)
-    except ValueError:
-        if any(re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", arg) for arg in args):
+    except policy.PrivateRequest as exc:
+        reason = str(exc)
+        if assignments and len(" ".join(args)) <= 1024 and " ".join(args).isprintable():
             reason = "variable assignments may contain secrets. Use zshart-config privacy NAME once|session|hour|day|permanent to allow one named variable."
-        else:
-            reason = "input may contain sensitive data or unsupported characters, or exceed the length limit."
         print(
             f"zshart declined locally: {reason} Nothing sent to a model.",
             file=sys.stderr,

@@ -26,17 +26,47 @@ FLAGS = {
     "tail": set(),
 }
 SECRET = re.compile(
-    r"(?i)\bcurl\b.*?\s-[a-z]*[ub]|\b(?:set-)?cookie\s*:|(?:^|\s)--(?:proxy-)?user(?:\s|=)|(?:^|\s)--cookie(?:\s|=)|pass(word|wd|phrase)?|secret|token|authorization|credential|api.?key|bearer|private.?key|ssh|\.env|[a-z]+://[^ ]*@|[\w+/=-]{28,}|\b\w+=|(?:^|\s)-(?:u|p)\s"
+    r"(?P<auth>\bcurl\b.*?\s-[a-z]*[ub]|\b(?:set-)?cookie\s*:|(?:^|\s)--(?:proxy-)?user(?:\s|=)|(?:^|\s)--cookie(?:\s|=))"
+    r"|(?P<keyword>pass(?:word|wd|phrase)?|secret|token|authorization|credential|api.?key|bearer|private.?key|ssh|\.env)"
+    r"|(?P<url>[a-z]+://[^ ]*@)"
+    r"|(?P<identifier>[\w+/=-]{28,})"
+    r"|(?P<assignment>\b\w+=)"
+    r"|(?P<option>(?:^|\s)-(?:u|p)\s)",
+    re.IGNORECASE,
 )
+
+# Only fixed descriptions may reach the terminal. Never include matched text.
+_REASONS = {
+    "auth": "a cookie or authentication option matched the privacy filter.",
+    "keyword": "a word or filename matched a protected credential or SSH pattern.",
+    "url": "a URL may contain login details.",
+    "identifier": "a sequence of 28 or more characters resembles a token. Long paths can also match.",
+    "assignment": "the request contains an assignment-like expression.",
+    "option": "a short option may carry login details.",
+}
+
+
+class PrivateRequest(ValueError):
+    pass
+
+
+def privacy_reason(s):
+    if len(s) > 1024:
+        return "the request exceeds 1,024 characters. Shorten it and retry."
+    if not s.isprintable():
+        return "the request contains a nonprinting character. Retype it on one line with plain spaces."
+    match = SECRET.search(s)
+    return _REASONS[match.lastgroup] if match else None
 
 
 def sensitive(s):
-    return len(s) > 1024 or bool(SECRET.search(s)) or not s.isprintable()
+    return privacy_reason(s) is not None
 
 
 def context(args, history, depth):
-    if not args or sensitive(" ".join(args)):
-        raise ValueError("private request")
+    reason = privacy_reason(" ".join(args)) if args else "the request is empty."
+    if reason:
+        raise PrivateRequest(reason)
     clean = [
         s
         for s in history

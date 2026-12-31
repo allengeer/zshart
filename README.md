@@ -117,7 +117,7 @@ To remove the test build, run `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask lo
 
 ### Publish a release
 
-1. Update the version in the launcher, package test and cask. Set `ZSHART_SIGN_IDENTITY` to the Developer ID Application identity and run `python3 package_cask.py "$build"` in a fresh build directory. Copy the printed SHA-256 into the cask. Signing timestamps change the checksum on each build.
+1. Update the version in the launcher, Zsh plugin, package test and cask. Set `ZSHART_SIGN_IDENTITY` to the Developer ID Application identity and run `python3 package_cask.py "$build"` in a fresh build directory. Copy the printed SHA-256 into the cask. Signing timestamps change the checksum on each build.
 2. Submit that ZIP with `xcrun notarytool submit "$build/zshart.zip" --wait` using your Apple credentials. Require acceptance and run `ZSHART_RELEASE_ZIP="$build/zshart.zip" python3 -m unittest discover -s tests`. On an Apple Intelligence enabled Mac, verify the extracted AppleProvider returns `ready` for `probe`.
 3. Upload the verified `zshart.zip` unchanged to the matching [allengeer/zshart release](https://github.com/allengeer/zshart/releases), tagged `v<version>`.
 4. Copy the matching `Casks/zshart.rb` into `Casks/zshart.rb` in [allengeer/brews](https://github.com/allengeer/brews) and publish the tap update.
@@ -138,7 +138,19 @@ source ./zshart.zsh
 lss -la
 ```
 
-Exit that shell to unload the extension. Stop the private service with Ctrl-C. The startup file, other shells and shared GPUPipeline catalog remain unchanged. Sourcing replaces an existing command-not-found handler for this shell. In intent modes, requests such as `show files` and `list files` go to the selected local model with filtered history. Type multiword prompts normally, for example `what is my current directory`. Quote filenames with spaces. Zshart passes the words as a single request and keeps the original arguments for safety checks. The builtin `where` keeps normal lookups such as `where python3`, with two exceptions for interactive questions beginning with `where is` or `where are`. Interactive questions starting with `what is` or `what are` and searches like `find files with the word gpg in them in current dir` also reach the model. In V3 compatibility mode the exact pattern `find files with word home` searches regular files directly in the current directory for the whole word after one-time approval. This search does not require a model. Ordinary `find . -name …` stays native. Existing custom definitions and literal search roots take precedence. Use `command find` to force native behavior. Use `builtin where is logs` for a literal command lookup. For other prompts starting with a known command, use `zshart-ask`, for example `zshart-ask show me hidden files`. Zsh parses expansions, pipelines and redirections before recovery. Never type untrusted prose containing shell syntax at a prompt.
+Exit that shell to unload the extension. Stop the private service with Ctrl-C. The startup file, other shells and shared GPUPipeline catalog remain unchanged. Sourcing replaces an existing command-not-found handler for this shell. In intent modes, requests such as `show files` and `list files` go to the selected local model with filtered history. Type multiword prompts normally, for example `what is my current directory`. Quote filenames with spaces. Zshart passes the words as a single request and keeps the original arguments for safety checks.
+
+### Questions at the prompt
+
+Type `what version of zshart do i have` to see the loaded plugin version locally, even when inference is unavailable. Run `zshart --version` to check the launcher on disk. Open a fresh shell after upgrading if the two differ.
+
+Zsh resolves `what`, `which`, `who` and `where` before command recovery. Zshart recognizes common question forms such as `which process is using port 3000` and `where can I see the logs`. They follow the same validation and approval rules as other requests. Recognition does not guarantee that the configured model supports the task. Ordinary lookups such as `which python3`, `where zsh`, `who -a` and `what report.txt` stay native. Use `command what` or `builtin which` to bypass question handling.
+
+If a question is ambiguous or ends with a question mark, quote it as a single argument to `zshart-ask`, for example `zshart-ask 'what version of zshart do I have?'`. Zsh can expand an unquoted question mark before the extension sees it.
+
+In V3 compatibility mode the exact pattern `find files with word home` searches regular files directly in the current directory for the whole word after one-time approval. This search does not require a model. Ordinary `find . -name …` stays native. Existing custom definitions and literal search roots take precedence. Use `command find` to force native behavior. Use `builtin where is logs` for a literal command lookup. For other prompts starting with a known command, use `zshart-ask`, for example `zshart-ask show me hidden files`. Zsh parses expansions, pipelines and redirections before recovery. Never type untrusted prose containing shell syntax at a prompt.
+
+For an existing absolute directory, type `go to /Users/me/projects` or `go to '/Users/me/my projects'`. Zshart checks the path locally and asks once before changing the current shell’s directory. It excludes the request from model history. Suggestions mode only previews the change. Paths containing symlinks, `..`, nonprinting characters or more than 1,024 bytes are declined. Use native `cd --` for other paths.
 
 On macOS, type `go to RAIDS volume`, `find RAIDS Volume and go there`, or `search for the RAIDS volume and go there`. Substitute the mounted volume name, quoting names with spaces. Zshart checks for one matching mounted directory under `/Volumes` and asks before changing the current shell’s directory. It skips symlinks and never mounts disks. With suggestions enabled it only displays the command. Existing aliases and functions take precedence. Use `zshart-ask go to RAIDS volume` to request navigation explicitly. Navigation stays local. Time questions go to the provider in intent modes.
 
@@ -204,6 +216,8 @@ Editing accepts up to eight owned, writable, single-link UTF-8 files of at most 
 - For mv, rm, chmod and chgrp, only y authorizes one execution. Legacy sudo requests also require a one-time approval. A blank reply cancels. Other eligible commands also offer s for the session or a for future sessions. Unknown programs and complex shell syntax are declined by default. Use `zshart-config suggestions on` for review or `zshart-config suggestions off` for normal operation. Only legacy mode can display unsupported model text. Both persist. The environment variable `ZSHART_SUGGESTIONS=on` or `off` overrides the saved preference. With suggestions off, supported location and current-directory word searches use fixed commands with one-time approval. With suggestions on, these searches are shown for manual review. In legacy mode, ordinary low-risk execution and mandatory approvals remain unchanged. No eval is used. Inspect the whole command before approving. Grants identify the executable, arguments and current directory, not the underlying file contents.
 - `zshart-grants list` prints session and permanent grant hashes. Use `zshart-grants revoke HASH` to remove a grant. Session grants live in the parent shell. Persistent hashes are stored in a mode-600 file at `~/.config/zshart/grants.json`. A changed file or symlink may later be reached through the same path.
 - Set `ZSHART_HISTORY_DEPTH=0` before sourcing to disable history context. Default 5, maximum 50. Only recent commands from this session are considered. Heuristics exclude suspected secrets but can miss them. Do not enter secrets. The request, history and model output can be visible to local processes and service diagnostics. Personal history is never used in training.
+
+A local privacy refusal identifies the matching category without printing the input. A long path can resemble a token when it contains 28 consecutive letters, digits, underscores, slashes or other token characters. Use the local navigation form above to change directories. Other requests still pass through the privacy filter.
 
 ### Override assignment privacy for a named variable
 
@@ -406,7 +420,7 @@ See the [filename reference LoRA study](results/slot-study.md) for offline compa
 
 ### Try the experimental filename model
 
-With the fused model registered as `slot-v1` on a private GPUPipeline socket, open a fresh Zsh with the 0.5.0 plugin loaded and run the following. Replace the socket path first.
+With the fused model registered as `slot-v1` on a private GPUPipeline socket, open a fresh Zsh with Zshart 0.5.0 or later loaded and run the following. Replace the socket path first.
 
 ```zsh
 export ZSHART_PROVIDER=gpupipeline ZSHART_SOCKET=/absolute/path/to/private.sock
