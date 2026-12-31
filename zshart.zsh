@@ -186,14 +186,18 @@ _za_volume() {
   [[ -t 0 && -t 1 && -t 2 ]] || return 2
   local phrase="$*" target arg
   local pattern='^(go to (the )?.+ volume|(find|search for) (the )?.+ volume and go there)$'
-  [[ ${(L)phrase} =~ $pattern ]] || return 2
+  [[ ${(L)phrase} == "go into "?* || ${(L)phrase} =~ $pattern ]] || return 2
   _za_sync
   (( _za_disabled || _za_persistent )) && return 2
-  for arg in "${@:2}"; do
-    [[ -e $arg || -L $arg ]] && return 2
-  done
+  if [[ ${(L)phrase} != "go into "* ]]; then
+    for arg in "${@:2}"; do
+      [[ -e $arg || -L $arg ]] && return 2
+    done
+  fi
   target=$("$_za_py" -I "$_za_root/helper.py" volume "$phrase") || return 127
-  [[ $target == /Volumes/* && ${target:h} == /Volumes && -d $target && ! -L $target ]] || return 127
+  [[ -d $target && ! -L $target ]] || return 127
+  [[ ( $target == /Volumes/* && ${target:h} == /Volumes ) ||
+     ( $target == ./* && ${target:h} == . && ${target:t} != (.|..) ) ]] || return 127
   builtin cd -- "$target" || return 127
 }
 
@@ -227,8 +231,10 @@ if (( ! $+aliases[what] )) && { (( ! $+functions[what] )) ||
     [[ ${functions_source[what]-} == */zshart.zsh && ${functions[what]} == *'command_not_found_handler what '* ]]; }; then
   function what {
     _za_sync
-    if [[ $# == 3 && ${(L)1} == time && ( ${(L)2} == is || ${(L)2} == id ) &&
-          ${(L)3} == it && -t 0 && -t 1 && -t 2 ]] &&
+    local question='^(ports does [a-z0-9_][a-z0-9_.-]* listen on|processes use port [0-9]{1,5}|(time is it|year is it) in (tokyo|london|chicago|sydney|utc|[a-z_]+(/[a-z_+-]+){1,2}))$'
+    local phrase="$*"
+    if [[ -t 0 && -t 1 && -t 2 && ( ${(L)phrase} =~ $question ||
+          ( $# == 3 && ${(L)1} == time && ( ${(L)2} == is || ${(L)2} == id ) && ${(L)3} == it ) ) ]] &&
         (( ! _za_disabled && ! _za_persistent )); then
       local operand
       for operand in "$@"; do
