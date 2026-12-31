@@ -5,7 +5,7 @@ import random
 import sys
 from pathlib import Path
 
-import slot_model
+import intent_training
 
 FORMS = {
     "read": "print @0|show everything in @0|display the contents of @0|view the entire document @0|show all the text from @0|output @0 to the terminal|read the whole file @0|display @0 as plain text",
@@ -62,7 +62,7 @@ def build(source, out):
                                     {
                                         "request": text,
                                         "history": rng.choice(
-                                            slot_model.corpus.HISTORY
+                                            intent_training.HISTORY
                                         ),
                                     }
                                 ),

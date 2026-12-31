@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent
 # Isolated Python omits the script directory. Load only the installed siblings.
 sys.path.insert(0, str(ROOT))
 from dataset import build_request  # noqa: E402
+import slot_model  # noqa: E402
+import slot_scope  # noqa: E402
 import intents  # noqa: E402
 import intent_prompt  # noqa: E402
 import workflow  # noqa: E402
@@ -755,7 +757,7 @@ def main():
     v3_local = (
         mode == "auto"
         and configured["provider"] in {"gpupipeline", "auto"}
-        and configured["model"] == "v3"
+        and configured["model"] in {"v3", "slot-v1"}
     )
 
     def confirm_local(argv, kind="ask"):
@@ -830,19 +832,35 @@ def main():
         if structured and not command_model
         else payload["messages"]
     )
+    use_slots = selected["provider"] == "gpupipeline" and selected["model"] == "slot-v1"
+    if use_slots:
+        if mode != "auto":
+            print("zshart: slot-v1 requires ZSHART_INTENTS=auto", file=sys.stderr)
+            return 127
+        try:
+            context, slots = slot_model.encode(context)
+        except ValueError:
+            print("zshart: cannot bind filename references", file=sys.stderr)
+            return 127
     chosen = {}
     raw = fallback.infer(
         selected,
         context,
         ask,
         clean_answer,
-        allow_retry=not overridden,
+        allow_retry=not overridden and not use_slots,
         on_selected=chosen.update,
         structured=structured,
     )
     if not raw:
         return 127
     if structured:
+        if use_slots:
+            try:
+                raw = slot_scope.restore(raw, context, slots)
+            except ValueError:
+                print("zshart: declined invalid or unsupported intent", file=sys.stderr)
+                return 127
         decoder = intents.from_command if command_model else intents.parse
         return run_intent(
             raw, args, session, channel, chosen["provider"], overridden, decoder

@@ -6,7 +6,6 @@ import re
 import shlex
 from pathlib import Path
 
-import intent_training as corpus
 import intents
 
 
@@ -102,6 +101,8 @@ NEGATIVE = [
 
 
 def build(out):
+    import intent_training as corpus
+
     out.mkdir()
     for split in ("train", "valid"):
         samples = corpus.generate(split)

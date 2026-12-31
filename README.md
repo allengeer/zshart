@@ -403,3 +403,16 @@ See the [0.4.0 shadow comparison](results/shadow.md) for model identities, polic
 See the [adapter release decision and data audit](results/release-study.md) for the confirmation results and rollback checks.
 
 See the [filename reference LoRA study](results/slot-study.md) for offline comparison results and the required local checks. This adapter is experimental and is not installed by the cask.
+
+### Try the experimental filename model
+
+With the fused model registered as `slot-v1` on a private GPUPipeline socket, open a fresh Zsh with the 0.5.0 plugin loaded and run the following. Replace the socket path first.
+
+```zsh
+export ZSHART_PROVIDER=gpupipeline ZSHART_SOCKET=/absolute/path/to/private.sock
+export ZSHART_MODEL=slot-v1 ZSHART_INTENTS=auto ZSHART_SUGGESTIONS=on
+zshart-config status
+zshart-ask count up the words from birch.log
+```
+
+Close that shell to discard the overrides. V3 remains the default. See [live evaluation and setup](results/live-slots.md) for the service configuration and known errors.

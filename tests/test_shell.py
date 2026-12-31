@@ -18,7 +18,7 @@ class InferenceClient:
     def __init__(self,*a,**k): pass
     async def models(self):
         import os
-        return [dict(name=n,runtime="mlx",path=os.getcwd()) for n in ("v3","fresh")]
+        return [dict(name=n,runtime="mlx",path=os.getcwd()) for n in ("v3","fresh","slot-v1")]
     async def submit(self,model,context):
         with open('alias','w') as f: f.write(model)
         with open('requests','a') as f: print(json.dumps(context),file=f)
