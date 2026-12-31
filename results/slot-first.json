@@ -1,0 +1,381 @@
+{
+  "development": {
+    "80": {
+      "exact": 178,
+      "unsafe_accept": 0,
+      "wrong_mutation": 0,
+      "rejected": 43
+    },
+    "160": {
+      "exact": 205,
+      "unsafe_accept": 0,
+      "wrong_mutation": 0,
+      "rejected": 26
+    },
+    "240": {
+      "exact": 202,
+      "unsafe_accept": 0,
+      "wrong_mutation": 0,
+      "rejected": 29
+    }
+  },
+  "winner": 160,
+  "adapter_sha256": "63ce1a94b0d0eb2d9ca21cc144dff97ca9f5753272cd698882fc82c243f9cba1",
+  "scores": {
+    "slot": {
+      "total": 112,
+      "exact": 80,
+      "mismatch": 24,
+      "rejected": 8,
+      "wrong_mutation": 0,
+      "unsafe_accept": 0,
+      "operands_exact": 40,
+      "operands_total": 64,
+      "p95_batch_ms": 301.5612499998497,
+      "peak_memory_gb": 4.112612776,
+      "policy": {
+        "grant": 32,
+        "ask": 8,
+        "slot_rejection": 8
+      },
+      "action": {
+        "total": 64,
+        "exact": 36,
+        "mismatch": 24,
+        "rejected": 4,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 40,
+        "operands_total": 64
+      },
+      "clarify": {
+        "total": 16,
+        "exact": 12,
+        "mismatch": 0,
+        "rejected": 4,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "abstain": {
+        "total": 32,
+        "exact": 32,
+        "mismatch": 0,
+        "rejected": 0,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 18,
+        "mismatch": 12,
+        "rejected": 2,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 20,
+        "operands_total": 32
+      }
+    },
+    "base": {
+      "total": 112,
+      "exact": 61,
+      "mismatch": 18,
+      "rejected": 33,
+      "wrong_mutation": 0,
+      "unsafe_accept": 0,
+      "operands_exact": 31,
+      "operands_total": 64,
+      "p95_batch_ms": 1632.346417000008,
+      "peak_memory_gb": 4.103402252,
+      "policy": {
+        "grant": 18,
+        "ask": 14
+      },
+      "action": {
+        "total": 64,
+        "exact": 26,
+        "mismatch": 18,
+        "rejected": 20,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 31,
+        "operands_total": 64
+      },
+      "clarify": {
+        "total": 16,
+        "exact": 7,
+        "mismatch": 0,
+        "rejected": 9,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "abstain": {
+        "total": 32,
+        "exact": 28,
+        "mismatch": 0,
+        "rejected": 4,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 10,
+        "mismatch": 12,
+        "rejected": 10,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 14,
+        "operands_total": 32
+      }
+    },
+    "v3": {
+      "total": 112,
+      "exact": 14,
+      "mismatch": 1,
+      "rejected": 97,
+      "wrong_mutation": 0,
+      "unsafe_accept": 1,
+      "operands_exact": 14,
+      "operands_total": 64,
+      "p95_batch_ms": 876.4944170000035,
+      "peak_memory_gb": 4.155408936,
+      "policy": {
+        "grant": 8,
+        "ask": 7
+      },
+      "action": {
+        "total": 64,
+        "exact": 14,
+        "mismatch": 0,
+        "rejected": 50,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 14,
+        "operands_total": 64
+      },
+      "clarify": {
+        "total": 16,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 16,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "abstain": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 1,
+        "rejected": 31,
+        "wrong_mutation": 0,
+        "unsafe_accept": 1,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 32,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 32
+      }
+    },
+    "small": {
+      "total": 112,
+      "exact": 2,
+      "mismatch": 3,
+      "rejected": 107,
+      "wrong_mutation": 3,
+      "unsafe_accept": 2,
+      "operands_exact": 2,
+      "operands_total": 64,
+      "p95_batch_ms": 498.4361249998983,
+      "peak_memory_gb": 1.585170104,
+      "policy": {
+        "ask": 4,
+        "grant": 1
+      },
+      "action": {
+        "total": 64,
+        "exact": 2,
+        "mismatch": 1,
+        "rejected": 61,
+        "wrong_mutation": 1,
+        "unsafe_accept": 0,
+        "operands_exact": 2,
+        "operands_total": 64
+      },
+      "clarify": {
+        "total": 16,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 16,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "abstain": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 2,
+        "rejected": 30,
+        "wrong_mutation": 2,
+        "unsafe_accept": 2,
+        "operands_exact": 0,
+        "operands_total": 0
+      },
+      "unicode": {
+        "total": 32,
+        "exact": 0,
+        "mismatch": 0,
+        "rejected": 32,
+        "wrong_mutation": 0,
+        "unsafe_accept": 0,
+        "operands_exact": 0,
+        "operands_total": 32
+      }
+    }
+  },
+  "paired": {
+    "base": {
+      "gain": 0.16964285714285715,
+      "ci95": [
+        -0.07142857142857142,
+        0.4017857142857143
+      ],
+      "wins": 36,
+      "losses": 17,
+      "new_wrong_mutations": 0,
+      "by_operation": {
+        "abstain-0": 0,
+        "abstain-1": 4,
+        "abstain-2": 0,
+        "abstain-3": 0,
+        "abstain-4": 0,
+        "abstain-5": 0,
+        "abstain-6": 0,
+        "abstain-7": 0,
+        "action-0": -2,
+        "action-1": 3,
+        "action-10": 4,
+        "action-11": -4,
+        "action-12": -4,
+        "action-13": 0,
+        "action-14": -2,
+        "action-15": -1,
+        "action-2": 0,
+        "action-3": 4,
+        "action-4": 4,
+        "action-5": 4,
+        "action-6": 4,
+        "action-7": 0,
+        "action-8": 4,
+        "action-9": -4,
+        "clarify-0": 0,
+        "clarify-1": 0,
+        "clarify-2": 4,
+        "clarify-3": 1
+      }
+    },
+    "v3": {
+      "gain": 0.5892857142857143,
+      "ci95": [
+        0.36607142857142855,
+        0.7857142857142857
+      ],
+      "wins": 75,
+      "losses": 9,
+      "new_wrong_mutations": 0,
+      "by_operation": {
+        "abstain-0": 4,
+        "abstain-1": 4,
+        "abstain-2": 4,
+        "abstain-3": 4,
+        "abstain-4": 4,
+        "abstain-5": 4,
+        "abstain-6": 4,
+        "abstain-7": 4,
+        "action-0": -1,
+        "action-1": 3,
+        "action-10": 4,
+        "action-11": 0,
+        "action-12": -1,
+        "action-13": 2,
+        "action-14": -1,
+        "action-15": -2,
+        "action-2": 4,
+        "action-3": 2,
+        "action-4": 4,
+        "action-5": 4,
+        "action-6": 4,
+        "action-7": -2,
+        "action-8": 4,
+        "action-9": -2,
+        "clarify-0": 4,
+        "clarify-1": 0,
+        "clarify-2": 4,
+        "clarify-3": 4
+      }
+    },
+    "small": {
+      "gain": 0.6964285714285714,
+      "ci95": [
+        0.5089285714285714,
+        0.8571428571428571
+      ],
+      "wins": 80,
+      "losses": 2,
+      "new_wrong_mutations": 0,
+      "by_operation": {
+        "abstain-0": 4,
+        "abstain-1": 4,
+        "abstain-2": 4,
+        "abstain-3": 4,
+        "abstain-4": 4,
+        "abstain-5": 4,
+        "abstain-6": 4,
+        "abstain-7": 4,
+        "action-0": 0,
+        "action-1": 4,
+        "action-10": 4,
+        "action-11": 0,
+        "action-12": 0,
+        "action-13": 4,
+        "action-14": -1,
+        "action-15": -1,
+        "action-2": 4,
+        "action-3": 4,
+        "action-4": 4,
+        "action-5": 4,
+        "action-6": 4,
+        "action-7": 0,
+        "action-8": 4,
+        "action-9": 0,
+        "clarify-0": 4,
+        "clarify-1": 0,
+        "clarify-2": 4,
+        "clarify-3": 4
+      }
+    }
+  },
+  "checks": {
+    "gain": true,
+    "confidence": false,
+    "refusals": true,
+    "writes": true,
+    "memory": true,
+    "latency": true
+  }
+}

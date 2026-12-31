@@ -401,3 +401,5 @@ The [MLX pilot](results/intent-pilot.md) compares a fresh LoRA and a continuatio
 See the [0.4.0 shadow comparison](results/shadow.md) for model identities, policy denials, synthetic outages and reproduction steps. The [user wiki](https://github.com/allengeer/zshart/wiki) covers installation, editing and approvals.
 
 See the [adapter release decision and data audit](results/release-study.md) for the confirmation results and rollback checks.
+
+See the [filename reference LoRA study](results/slot-study.md) for offline comparison results and the required local checks. This adapter is experimental and is not installed by the cask.
