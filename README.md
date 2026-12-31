@@ -6,16 +6,16 @@ An opt-in interactive Zsh command-not-found handler with local inference. This i
 
 ## Homebrew cask
 
-The [shared Homebrew tap](https://github.com/allengeer/brews) provides `allengeer/brews/zshart`. The cask installs only the client. The cask includes the Apple helper and depends on Homebrew Python. Provide at least one local inference service or enable Apple Intelligence yourself.
+The [shared Homebrew tap](https://github.com/cogforce/brews) provides `cogforce/brews/zshart`. The cask installs only the client. The cask includes the Apple helper and depends on Homebrew Python. Provide at least one local inference service or enable Apple Intelligence yourself.
 
 ### Install from the shared tap
 
 Review the cask before granting trust. Skip the trust command if your Homebrew version lacks it.
 
 ```zsh
-brew tap allengeer/brews https://github.com/allengeer/brews.git
-brew trust --cask allengeer/brews/zshart
-brew install --require-sha --cask allengeer/brews/zshart
+brew tap cogforce/brews https://github.com/cogforce/brews.git
+brew trust --cask cogforce/brews/zshart
+brew install --require-sha --cask cogforce/brews/zshart
 ```
 
 ### Activate on installation
@@ -52,7 +52,7 @@ zshart-config status
 Exit the shell to unload the handler. Run `zshart uninit` if you enabled automatic startup. To uninstall without removing unrelated dependencies, run the following command. It leaves the shared tap and your grants in place.
 
 ```zsh
-HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask allengeer/brews/zshart
+HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask cogforce/brews/zshart
 ```
 
 ### Provider selection and first use
@@ -96,8 +96,8 @@ To remove the test build, run `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask lo
 
 1. Update the version in the launcher, package test and cask. Set `ZSHART_SIGN_IDENTITY` to the Developer ID Application identity and run `python3 package_cask.py "$build"` in a fresh build directory. Copy the printed SHA-256 into the cask. Signing timestamps change the checksum on each build.
 2. Submit that ZIP with `xcrun notarytool submit "$build/zshart.zip" --wait` using your Apple credentials. Require acceptance and run `ZSHART_RELEASE_ZIP="$build/zshart.zip" python3 -m unittest discover -s tests`. On an Apple Intelligence enabled Mac, verify the extracted AppleProvider returns `ready` for `probe`.
-3. Upload the verified `zshart.zip` unchanged to the matching [allengeer/zshart release](https://github.com/allengeer/zshart/releases), tagged `v<version>`.
-4. Copy the matching `Casks/zshart.rb` into `Casks/zshart.rb` in [allengeer/brews](https://github.com/allengeer/brews) and publish the tap update.
+3. Upload the verified `zshart.zip` unchanged to the matching [cogforce/zshart release](https://github.com/cogforce/zshart/releases), tagged `v<version>`.
+4. Copy the matching `Casks/zshart.rb` into `Casks/zshart.rb` in [cogforce/brews](https://github.com/cogforce/brews) and publish the tap update.
 
 ## Try the trained model on this Mac
 
@@ -145,7 +145,7 @@ The exact `put export NAME=value in .zshrc` form is handled locally. Existing st
 
 ### Diagnostics and revocation
 
-Run `zshart doctor` from the installed client, or `zshart-config doctor` after sourcing the extension. It checks the installation, startup block, configuration, grants and local provider availability without sending a prompt. A GPUPipeline alias match cannot prove which weights were loaded. Zshart rejects conflicting reported identities. See [GPUPipeline issue 23](https://github.com/allengeer/gpupipeline/issues/23).
+Run `zshart doctor` from the installed client, or `zshart-config doctor` after sourcing the extension. It checks the installation, startup block, configuration, grants and local provider availability without sending a prompt. A GPUPipeline alias match cannot prove which weights were loaded. Zshart rejects conflicting reported identities. See [GPUPipeline issue 23](https://github.com/cogforce/gpupipeline/issues/23).
 
 - `zshart-config privacy revoke-all` clears assignment consent without affecting execution grants.
 - `zshart-grants revoke-all` clears execution grants without affecting assignment consent.
