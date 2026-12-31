@@ -2,7 +2,7 @@
 Status: accepted
 
 ## Source intent
-[Accepted intent](intent.md) and [issue #1](https://github.com/allengeer/zshart/issues/1).
+[Accepted intent](intent.md) and [issue #1](https://github.com/cogforce/zshart/issues/1).
 
 ## Requirements
 1. While enabled, prefer explicit nonempty settings over saved values, then discovery. Auto mode checks GPUPipeline V3, on-device Apple Intelligence, then local Ollama. Never silently replace a pinned provider.
