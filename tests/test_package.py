@@ -32,6 +32,8 @@ class PackageTests(unittest.TestCase):
                     "fallback.py",
                     "workflow.py",
                     "editing.py",
+                    "intents.py",
+                    "intent_prompt.py",
                     "dataset.py",
                     "providers.py",
                     "settings.py",

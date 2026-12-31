@@ -49,6 +49,7 @@ class Shell(unittest.TestCase):
             {k: v for k, v in os.environ.items() if not k.startswith("ZSHART_")},
             ZSHART_MODEL="",
             HOME=str(self.d),
+            ZSHART_INTENTS="legacy",  # frozen command-output fixtures
             ZSHART_PROVIDER="gpupipeline",
             ZSHART_FALLBACK="off",
             ZSHART_SOCKET=str(self.address),

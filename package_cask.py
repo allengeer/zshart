@@ -19,6 +19,8 @@ FILES = (
     "fallback.py",
     "workflow.py",
     "editing.py",
+    "intents.py",
+    "intent_prompt.py",
     "dataset.py",
     "settings.py",
     "providers.py",

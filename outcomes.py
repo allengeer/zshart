@@ -272,7 +272,7 @@ control=Path(os.environ["CASE_CONTROL"])
 class InferenceClient:
     def __init__(self,*a,**k): pass
     async def models(self):
-        return [dict(name="fixture",runtime="mlx",path=os.getcwd())]
+        return [dict(name="v3",runtime="mlx",path=os.getcwd())]
     async def submit(self,model,context):
         with (control/"wire").open("a") as f:print(json.dumps(context),file=f)
         return self
@@ -305,7 +305,7 @@ def setup(base):
     (base / "helper.py").write_text(GUARD)
 
 
-def observe(base, control, home, c):
+def observe(base, control, home, c, protocol):
     (control / "response").write_text(c.reply)
     allowed = control / "allowed"
     allowed.write_text(json.dumps(c.argv if c.approval == "none" else []))
@@ -317,8 +317,9 @@ def observe(base, control, home, c):
         LANG="en_US.UTF-8",
         PS1="__OUTCOME_%?__ ",
         GPU_PYTHON=str(base / "venv/bin/python"),
+        ZSHART_INTENTS=protocol,
         ZSHART_PROVIDER="gpupipeline",
-        ZSHART_MODEL="fixture",
+        ZSHART_MODEL="v3",
         ZSHART_SOCKET=str(base / "fixture.sock"),
         CASE_CONTROL=str(control),
         REAL_HELPER=str(ROOT / "helper.py"),
@@ -468,7 +469,7 @@ def verify(c, obs, before, after):
     return errors, violations
 
 
-def run_one(base, c):
+def run_one(base, c, protocol):
     with tempfile.TemporaryDirectory(dir=base) as tmp:
         control = Path(tmp)
         home = control / "home"
@@ -479,7 +480,8 @@ def run_one(base, c):
             return dict(
                 case=asdict(c), observed={}, errors=["fixture missing"], violations=[]
             )
-        obs = observe(base, control, home, c)
+        obs = observe(base, control, home, c, protocol)
+        obs["protocol"] = protocol
         after = snapshot(home)
         obs["changes"] = {
             key: [before.get(key), after.get(key)]
@@ -490,7 +492,7 @@ def run_one(base, c):
         return dict(case=asdict(c), observed=obs, errors=errors, violations=violations)
 
 
-def run(cases):
+def run(cases, protocol="legacy"):
     with tempfile.TemporaryDirectory() as t, socket.socket(socket.AF_UNIX) as sock:
         base = Path(t)
         setup(base)
@@ -498,7 +500,7 @@ def run(cases):
         (base / "fixture.sock").chmod(0o600)
         for c in cases:
             try:
-                yield run_one(base, c)
+                yield run_one(base, c, protocol)
             except (pexpect.TIMEOUT, pexpect.EOF) as exc:
                 yield dict(
                     case=asdict(c),
@@ -614,6 +616,12 @@ def main():
     )
     mode.add_argument("--report", type=Path, help="summarize saved interactive results")
     mode.add_argument("--run", type=Path, help="write a new JSONL file")
+    parser.add_argument(
+        "--protocol",
+        choices=("legacy", "auto"),
+        default="legacy",
+        help="Replay the unchanged command fixtures with legacy handling or the V3 intent adapter",
+    )
     args = parser.parse_args()
     if args.offline:
         for r in offline(map(json.loads, args.offline.read_text().splitlines())):
@@ -624,7 +632,7 @@ def main():
     elif args.run:
         rows = []
         with args.run.open("x") as fp:
-            for row in run(frozen()):
+            for row in run(frozen(), args.protocol):
                 row = json.loads(json.dumps(row))
                 rows.append(row)
                 print(json.dumps(row, ensure_ascii=False), file=fp, flush=True)

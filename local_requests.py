@@ -1,4 +1,4 @@
-"""Fixed read-only operations selected by the user's words, never by model output."""
+"""Fixed local operations shared by intent dispatch and offline request handling."""
 
 import os
 import pwd
@@ -11,14 +11,14 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+PROCESS_DETAILS = ("list open files for {}", "what ports does {} listen on")
 PROCESSES = (
     "is {} running",
     "show processes named {}",
     "how much CPU is {} using",
     "show memory usage for {}",
     "show parent process of {}",
-    "list open files for {}",
-    "what ports does {} listen on",
+    *PROCESS_DETAILS,
 )
 ZONES = {
     "china": "Asia/Shanghai",
@@ -30,9 +30,7 @@ ZONES = {
     "sydney": "Australia/Sydney",
     "utc": "UTC",
 }
-CLOCK = {
-    "time in {}": "%H:%M:%S %Z (%z)",
-    "what time is it in {}": "%H:%M:%S %Z",
+CALENDAR = {
     "show today's date in {}": "%Y-%m-%d",
     "convert noon to {} time": None,
     "what is the UTC offset for {}": "%z",
@@ -45,14 +43,22 @@ CLOCK = {
 }
 
 
+CLOCK = {
+    "time in {}": "%H:%M:%S %Z (%z)",
+    "what time is it in {}": "%H:%M:%S %Z",
+    **CALENDAR,
+}
+
+
 def operand(template, text):
     prefix, suffix = template.split("{}")
     match = re.fullmatch(re.escape(prefix) + "(.+?)" + re.escape(suffix), text, re.I)
     return match[1] if match else None
 
 
-def clock(text):
-    for template, fmt in CLOCK.items():
+def clock(text, templates=CLOCK):
+    for template in templates:
+        fmt = CLOCK[template]
         place = operand(template, text)
         if not place:
             continue
@@ -90,42 +96,42 @@ def clock(text):
     return None
 
 
-def processes(text, review):
-    for template in PROCESSES:
+def processes(text, review, templates=PROCESSES):
+    for template in templates:
         name = operand(template, text)
         if not name or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}", name):
             continue
-        # Never collect arguments or environment variables.
-        result = subprocess.run(
-            ["/bin/ps", "-A", "-o", "pid=,ppid=,%cpu=,rss=,ucomm="],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=5,
-            check=True,
-        )
-        rows = []
-        for line in result.stdout.splitlines():
-            row = line.strip().split(None, 4)
-            if (
-                len(row) == 5
-                and row[0].isdigit()
-                and row[4].casefold() == name.casefold()
-            ):
-                rows.append(row)
-        if not rows:
-            print("No running process with exact name", name)
-            return 0
-        if template.startswith(("list open", "what ports")):
-            argv = ["/usr/sbin/lsof", "-nP", "-p", ",".join(row[0] for row in rows)]
-            if template.startswith("what ports"):
-                argv.extend(["-a", "-iTCP", "-sTCP:LISTEN"])
-            return review(argv)
-        print("PID PPID CPU% RSS(KiB) NAME")
-        for row in rows:
-            print(*row)
-        return 0
+        return process_info(name, review, template)
     return None
+
+
+def process_info(name, review, template=""):
+    # Never collect arguments or environment variables.
+    result = subprocess.run(
+        ["/bin/ps", "-A", "-o", "pid=,ppid=,%cpu=,rss=,ucomm="],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=5,
+        check=True,
+    )
+    rows = []
+    for line in result.stdout.splitlines():
+        row = line.strip().split(None, 4)
+        if len(row) == 5 and row[0].isdigit() and row[4].casefold() == name.casefold():
+            rows.append(row)
+    if not rows:
+        print("No running process with exact name", name)
+        return 0
+    if template.startswith(("list open", "what ports")):
+        argv = ["/usr/sbin/lsof", "-nP", "-p", ",".join(row[0] for row in rows)]
+        if template.startswith("what ports"):
+            argv.extend(["-a", "-iTCP", "-sTCP:LISTEN"])
+        return review(argv)
+    print("PID PPID CPU% RSS(KiB) NAME")
+    for row in rows:
+        print(*row)
+    return 0
 
 
 # A single literal child. Do not follow links, expand wildcards or accept options.
@@ -221,16 +227,20 @@ def account_question(text, history):
     return 0
 
 
-def handle(args, review, history=(), before_read=None):
+def handle(args, review, history=(), before_read=None, *, structured=False):
     text = " ".join(args)
+    # The strict protocol handles time and process inspection. More specialized
+    # local tools (port details, calendar conversions) still have no intent.
+    clock_templates = CALENDAR if structured else CLOCK
+    process_templates = PROCESS_DETAILS if structured else PROCESSES
     if (
         before_read
         and (
             EDITOR.fullmatch(text)
             or LOGIN.fullmatch(text)
             or re.fullmatch(r"when *did they log in[?]?", text, re.I)
-            or any(operand(t, text) for t in CLOCK)
-            or any(operand(t, text) for t in PROCESSES)
+            or any(operand(t, text) for t in clock_templates)
+            or any(operand(t, text) for t in process_templates)
             or operand("check if I can write to {}", text)
             or operand("count subfolders inside {}", text)
         )
@@ -240,10 +250,10 @@ def handle(args, review, history=(), before_read=None):
     result = account_question(text, history)
     if result is not None:
         return result
-    result = clock(text)
+    result = clock(text, clock_templates)
     if result is not None:
         return result
-    result = processes(text, review)
+    result = processes(text, review, process_templates)
     if result is not None:
         return result
     port = re.fullmatch(r"what processes use port ([0-9]{1,5})", text, re.I)

@@ -105,8 +105,9 @@ def infer(
     allow_retry=True,
     primary_empty=False,
     on_selected=None,
+    structured=False,
 ):
-    """Return the first well-formed reply for the normal policy path, or cancel."""
+    """Send nonempty structured replies directly to the local intent validator."""
     try:
         choices = targets(selected) if allow_retry else []
     except ValueError:
@@ -119,14 +120,30 @@ def infer(
     token = providers.deadline.set(time.monotonic() + MAX_SECONDS)
     try:
         return _attempts(
-            selected, context, ask, clean, choices, primary_empty, history, on_selected
+            selected,
+            context,
+            ask,
+            clean,
+            choices,
+            primary_empty,
+            history,
+            on_selected,
+            structured,
         )
     finally:
         providers.deadline.reset(token)
 
 
 def _attempts(
-    selected, context, ask, clean, choices, primary_empty, history, on_selected
+    selected,
+    context,
+    ask,
+    clean,
+    choices,
+    primary_empty,
+    history,
+    on_selected,
+    structured,
 ):
     seen = set()
     attempts = 0
@@ -179,7 +196,7 @@ def _attempts(
                 if history
                 else "this request without history"
             )
-            prompt = f"Resend {what} to {provider} ({ascii(model)}) once? [y/N]"
+            prompt = f"Resend {what} to {provider} ({model!a}) once? [y/N]"
             if _ask(ask, prompt).strip().lower() not in ("y", "yes"):
                 return ""
             if settings.load().get("disabled") or providers.remaining() <= 0:
@@ -190,26 +207,28 @@ def _attempts(
         except (providers.Unavailable, TimeoutError) as exc:
             failure = reason(exc)
         else:
-            if not isinstance(raw, str):
-                failure = "returned malformed output"
-            elif not raw.strip():
+            if isinstance(raw, str) and not raw.strip():
                 failure = "returned an empty response"
-            elif malformed(raw, clean):
+            elif not structured and (not isinstance(raw, str) or malformed(raw, clean)):
                 failure = "returned malformed output"
             else:
                 if index:
                     print(
-                        f"zshart: reply from {provider} (requested {ascii(model)}, runtime identity unverified).",
+                        f"zshart: reply from {provider} (requested {model!a}, runtime identity unverified).",
                         file=sys.stderr,
                     )
                 if on_selected:
                     on_selected(dict(cfg))
                 return raw
         if failure == "returned malformed output":
-            print(f"zshart: declined malformed output from {provider}.", file=sys.stderr)
+            print(
+                f"zshart: declined malformed output from {provider}.", file=sys.stderr
+            )
         else:
             print(
                 f"zshart unavailable: {provider} {failure}. Run zshart doctor.",
                 file=sys.stderr,
             )
+        if structured and failure == "reported model mismatch":
+            return ""
     return ""
