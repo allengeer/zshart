@@ -65,6 +65,12 @@ The provider interprets the request. Zshart checks the result, constructs an arg
 
 Intent modes reject shell chains, arbitrary executables, sudo and unrecognized operations. Suggestion mode displays validated actions without running them. The existing Zsh wrappers still protect native syntax. Navigation, account metadata, directory watching, explicit edits, plans and specialized file operations retain local handlers. See [intent validation results](results/intents.md) for coverage limits.
 
+#### Searching a file
+
+Try `zshart-ask print lines containing blue in 'my draft.md'`. The `match_lines` intent takes a literal search word (letters, digits or underscores) and a filename from your request. Zshart constructs `grep -F --` locally and asks before reading. The match is a case-sensitive substring. If the model supplies an unrequested search word, mode or group, Zshart declines and explains what to include.
+
+Quote multiword filenames to make your choice explicit. Overlapping existing names can cause an ambiguous request to be refused. Copy and move refuse duplicate paths and aliases to the same file. Changing to suggestion-only mode while approval is pending cancels that approval when you answer.
+
 ### Provider selection and first use
 
 Auto mode tries GPUPipeline with V3, then on-device Apple Intelligence, then Ollama. Status checks readiness without sending commands. If inference is unavailable, times out or returns an empty reply, Zshart can offer another local attempt. In intent modes, malformed nonempty output and identity mismatches stop the request. Each resend requires explicit consent and identifies the destination and whether filtered history is included. This leaves the primary preference unchanged. Policy refusals and private overrides do not trigger retries. Trust your local services before enabling the extension.
