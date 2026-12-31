@@ -534,11 +534,14 @@ def main():
         )
         return 127
 
-    def review_local(argv):
+    def confirm_local(argv, kind="ask"):
         if settings.effective(saved)["suggestions"] == "on":
             print("zshart suggestion only:", shlex.join(argv), file=sys.stderr)
-            return 127
-        if not approve("ask", argv, session, int(channel)):
+            return False
+        return approve(kind, argv, session, int(channel))
+
+    def review_local(argv):
+        if not confirm_local(argv):
             return 127
         os.close(int(channel))
         os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
@@ -547,7 +550,11 @@ def main():
         )
 
     try:
-        local_result = local_requests.handle(args, review_local)
+        local_result = local_requests.watch(
+            " ".join(args), lambda argv: confirm_local(argv, "grant")
+        )
+        if local_result is None:
+            local_result = local_requests.handle(args, review_local, history)
     except (OSError, subprocess.SubprocessError):
         print("zshart: local inspection failed", file=sys.stderr)
         return 127
@@ -629,6 +636,16 @@ def main():
             return 127
     answer = policy.correct_typo(args, clean_answer(raw))
     kind, argv = policy.classify(answer, args)
+    if argv:
+        cmd = argv[1:] if os.path.basename(argv[0]) == "sudo" else argv
+        if os.path.basename(cmd[0]) == "tail" and any(
+            os.path.isdir(arg) for arg in cmd[1:]
+        ):
+            print(
+                "zshart: tail needs a file. For directory changes use zshart-ask watch changes in PATH.",
+                file=sys.stderr,
+            )
+            return 127
     if kind == "display":
         if show:
             print("zshart suggestion only:", ascii(answer), file=sys.stderr)
