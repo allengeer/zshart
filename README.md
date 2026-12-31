@@ -63,6 +63,8 @@ The provider interprets the request. Zshart checks the result, constructs an arg
 - **Strict** always requests JSON, including from V3. Use `export ZSHART_INTENTS=strict` to test with a model that follows the schema. The rebuilt Apple helper uses guided generation.
 - **Legacy** restores the earlier command parser and phrase shortcuts. Set `export ZSHART_INTENTS=legacy` to roll back for this shell. Use `unset ZSHART_INTENTS` to restore auto. A rejected response never selects legacy automatically.
 
+In 0.4.0, both intent decoders check for conflicting instructions before consulting saved approvals. For example, a model reply of `rm draft` to “never remove draft” is rejected. A proposed move for a copy request and an owner change for a group request are also rejected. These conservative English checks can decline valid requests. They cannot prove a model understood your intent. Review the displayed command and operands before granting approval. See [the replay results](results/rc040.md).
+
 Intent modes reject shell chains, arbitrary executables, sudo and unrecognized operations. Suggestion mode displays validated actions without running them. The existing Zsh wrappers still protect native syntax. Navigation, account metadata, directory watching, explicit edits, plans and specialized file operations retain local handlers. See [intent validation results](results/intents.md) for coverage limits.
 
 #### Searching a file
